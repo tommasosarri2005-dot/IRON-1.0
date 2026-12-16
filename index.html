@@ -139,6 +139,16 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .ab:active{transform:scale(.97)}
 .ab svg{width:30px;height:30px}
 .ab.off{background:var(--s1);color:var(--mu)}
+.ab.sec{background:var(--s1);color:var(--ink)}
+.wuq .wut{font-size:15px;color:var(--mu);font-weight:600;margin-bottom:10px;text-align:center}
+.wuq .wut b{color:var(--ink);font-weight:800}
+.wub{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:center}
+.wub .ab{margin:0;vertical-align:top}
+.wub .ab{height:84px;font-size:21px;border-radius:26px}
+.srg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:4px 0 20px}
+.pm{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:20px;padding:8px}
+.pm button{width:52px;height:52px;border-radius:16px;background:var(--s1);font-size:26px;font-weight:700}
+.pm b{font-size:40px;font-weight:800}
 .rest{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;justify-items:center}
 .rest .rb{width:64px;height:64px;border-radius:50%;background:var(--s1);font-weight:700;font-size:15px;display:grid;place-items:center}
 .ring{position:relative;width:156px;height:156px}
@@ -356,7 +366,7 @@ if(!S||typeof S!=='object')S={};
 S.loads=S.loads||{};S.sessions=S.sessions||[];S.set=S.set||{sound:false};if(S.act===undefined)S.act=null;
 if(!Array.isArray(S.weights)){S.weights=SEEDW.map(([d,kg])=>({d,kg}))}
 if(S.wgoal==null)S.wgoal=69.9;
-S.notes=S.notes||{};if(!S.set.since)S.set.since=Date.now();
+S.notes=S.notes||{};S.cfg=S.cfg||{};S.pace=S.pace||{};if(S.set.warm==null)S.set.warm=true;if(!S.set.since)S.set.since=Date.now();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 save();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -421,8 +431,10 @@ function page(h){$('#app').innerHTML=h;const v=$('#app .view');if(v&&anim){v.cla
 function weekDone(){const k=wkey(Date.now());return new Set(S.sessions.filter(s=>wkey(pdate(s.date).getTime())==k).map(s=>s.w))}
 function suggest(){const d=weekDone();const n=['A','B','C'].find(w=>!d.has(w));return n?{w:n,full:false}:{w:'A',full:true}}
 function lastOf(w){const l=S.sessions.filter(s=>s.w==w).sort((a,b)=>b.start-a.start)[0];return l?fdate(l.date):'mai'}
-const totS=w=>W[w].ex.reduce((a,it)=>a+ns(it),0);
-const estM=w=>Math.round(W[w].ex.reduce((a,it)=>a+(it.min?it.min:it.s*2.2),0)/5)*5;
+const effEx=w=>W[w].ex.map((it,i)=>Object.assign({},it,S.cfg[w+':'+i]||{}));
+const WUP=40000,WUR=60000,paceOf=id=>S.pace[id]||45000;
+const totS=w=>effEx(w).reduce((a,it)=>a+ns(it),0);
+const estM=w=>Math.round(effEx(w).reduce((a,it)=>a+(it.min?it.min*60000:it.s*(paceOf(it.id)+REST)+(S.set.warm?WUP+WUR:0)),0)/60000/5)*5;
 
 function bkDue(){const has=S.sessions.length||S.weights.length;if(!has)return false;const n=Date.now(),last=S.set.lastBk||S.set.since;if(S.set.bkSnooze&&n-S.set.bkSnooze<7*864e5)return false;return n-last>30*864e5}
 function rHome(){
@@ -445,8 +457,13 @@ const bx=$('#bkx');if(bx)bx.onclick=()=>{S.set.bkSnooze=Date.now();save();rHome(
 }
 
 /* ---------- ALLENAMENTO ---------- */
-function start(w){unlockAudio();S.act={w,start:Date.now(),cur:0,done:{},log:[],rest:null,cardio:null};save();render();wake()}
-const A=()=>S.act,its=()=>W[S.act.w].ex;
+function start(w){unlockAudio();const n=Date.now();etaShown=0;S.act={w,start:n,cur:0,done:{},log:[],rest:null,cardio:null,ws:n,wu:{},ov:{},st:{}};save();render();wake()}
+const A=()=>S.act,its=()=>effEx(S.act.w).map((it,i)=>Object.assign(it,(S.act.ov||{})[i]||{}));
+let etaShown=0;
+function wuKg(id){const k=ld(id).kg;if(k==null)return null;const v=k*0.5;return k>=40?Math.round(v/2.5)*2.5:Math.round(v*2)/2}
+function wuStart(){const a=A();a.wu[a.cur]='on';a.ws=Date.now();save();render()}
+function wuSkip(){const a=A();a.wu[a.cur]='skip';save();render()}
+function wuDone(){const a=A(),n=Date.now();a.wu[a.cur]='done';a.log.push(-1-a.cur);a.rest={end:n+WUR,len:WUR,wu:1};a.ws=n+WUR;save();render()}
 const dn=i=>S.act.done[i]||0;
 const doneAll=()=>its().every((it,i)=>dn(i)>=ns(it));
 const doneTot=()=>its().reduce((a,it,i)=>a+Math.min(dn(i),ns(it)),0);
@@ -456,27 +473,44 @@ function nudge(id){const l=ld(id);if(l.kg==null||EX[id].cardio)return 0;const xs
 
 function serie(){
 const a=A(),it=its()[a.cur];if(dn(a.cur)>=ns(it))return;
+const n=Date.now();if(!it.min&&a.ws){const t=n-a.ws;if(t>8000&&t<600000)(a.st[it.id]=a.st[it.id]||[]).push(t)}
 a.done[a.cur]=dn(a.cur)+1;a.log.push(a.cur);a.rest=null;a.cardio=null;
 if(doneAll()){save();summary();render();return}
-if(dn(a.cur)>=ns(it)){const n=nextI(a.cur);if(n>=0)a.cur=n}
-if(!it.min)a.rest={end:Date.now()+REST,len:REST};
+if(dn(a.cur)>=ns(it)){const x=nextI(a.cur);if(x>=0)a.cur=x}
+if(!it.min){a.rest={end:n+REST,len:REST};a.ws=n+REST}else a.ws=n;
 save();render();
 }
-function undo(){const a=A();if(!a.log.length)return;const i=a.log.pop();a.done[i]=Math.max(0,dn(i)-1);a.cur=i;a.rest=null;a.cardio=null;save();render();toast('Serie annullata')}
+function undo(){const a=A();if(!a.log.length)return;const i=a.log.pop();
+if(i<0){const j=-1-i;delete a.wu[j];a.cur=j}else{a.done[i]=Math.max(0,dn(i)-1);a.cur=i;const st=a.st[its()[i].id];if(st&&st.length)st.pop()}
+a.rest=null;a.cardio=null;a.ws=Date.now();save();render();toast(i<0?'Riscaldamento annullato':'Serie annullata')}
+function editSR(i){const a=A(),w=a.w,base=W[w].ex[i],cur=its()[i];let s=cur.s,r=cur.r;
+sheet(`<h3>${esc(nm(cur))}</h3><div class="sub">Scheda originale: ${base.s} × ${base.r}${dn(i)?' · già fatte '+dn(i)+' serie':''}</div>
+<div class="srg"><div><div class="fl">Serie</div><div class="pm"><button data-q="s-" aria-label="Meno serie">−</button><b class="n" id="srs"></b><button data-q="s+" aria-label="Più serie">+</button></div></div><div><div class="fl">Ripetizioni</div><div class="pm"><button data-q="r-" aria-label="Meno ripetizioni">−</button><b class="n" id="srr"></b><button data-q="r+" aria-label="Più ripetizioni">+</button></div></div></div>
+<button class="btn p" id="sra">Sempre</button><button class="btn" id="sro">Solo oggi</button>`);
+const draw=()=>{$('#srs').textContent=s;$('#srr').textContent=r};draw();
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q=='s-')s=Math.max(1,s-1);if(q=='s+')s=Math.min(10,s+1);if(q=='r-')r=Math.max(1,r-1);if(q=='r+')r=Math.min(50,r+1);draw()});
+const apply=perm=>{if(perm){if(s==base.s&&r==base.r)delete S.cfg[w+':'+i];else S.cfg[w+':'+i]={s,r};delete a.ov[i]}else a.ov[i]={s,r};
+const all=doneAll();if(!all&&dn(a.cur)>=ns(its()[a.cur])){const x=nextI(a.cur);if(x>=0)a.cur=x}
+save();close();render();toast(perm?'Scheda aggiornata':'Cambiato solo per oggi');if(all)setTimeout(summary,350)};
+$('#sra').onclick=()=>apply(1);$('#sro').onclick=()=>apply(0)}
 
 let lastPh='',lastCur=-1;
 function rAct(){
-const a=A(),L=its(),it=L[a.cur],w=W[a.w],ph=phase(),d=dn(a.cur),n=ns(it),tot=totS(a.w),dt=doneTot();
+const a=A();a.wu=a.wu||{};a.ov=a.ov||{};a.st=a.st||{};const L=its(),it=L[a.cur],w=W[a.w],ph=phase(),d=dn(a.cur),n=ns(it),tot=L.reduce((x,q)=>x+ns(q),0),dt=doneTot();
 const fx=lastCur!==-1&&lastCur!==a.cur?' fx':'';
 lastPh=ph;lastCur=a.cur;
 const go=ph=='go'||ph=='cdone';
-const moved=a.log.length&&d==0&&a.log[a.log.length-1]!=a.cur;
-const lb=ph=='rest'?(moved?'Prossimo esercizio':'Prossima serie'):go?'Ora tocca a':'Serie';
+const lastL=a.log[a.log.length-1],moved=a.log.length&&d==0&&lastL>=0&&lastL!=a.cur;
+const wuRest=ph=='rest'&&a.rest.wu,askWU=!it.min&&S.set.warm&&d==0&&a.wu[a.cur]==null&&(ph=='work'||ph=='go'),inWU=!it.min&&d==0&&a.wu[a.cur]=='on'&&(ph=='work'||ph=='go'),wk=it.min?null:wuKg(it.id);
+const lb=wuRest?'Prima serie':ph=='rest'?(moved?'Prossimo esercizio':'Prossima serie'):go?'Ora tocca a':'Serie';
 let srs;
 if(it.min)srs=`<div><div class="lb">${ph=='rest'?'Prossimo':'Durata'}</div><div class="big n">${it.min}<small>min</small></div></div>`;
+else if(inWU)srs=`<div><div class="lb">Riscaldamento</div><div class="big n">${wk==null?'×12':fk(wk)}<small>${wk==null?'leggero':'kg × 12'}</small></div></div>`;
 else srs=`<div><div class="lb">${lb}</div><div class="big n">${Math.min(d+1,n)}<small>/${n}</small></div><div class="dots">${Array.from({length:n},(_,k)=>`<i class="${k<d?'d':k==d&&ph!='rest'?'c':''}"></i>`).join('')}</div></div>`;
 let ac;
-if(ph=='rest'||ph=='cardio'){const c=ph=='cardio';ac=`<div class="rest"><span>${c?'<button class="rb" id="cstop">Stop</button>':''}</span><div class="ring"><svg viewBox="0 0 200 200"><circle class="rt" cx="100" cy="100" r="88"/><circle class="rp" id="rg" cx="100" cy="100" r="88" stroke-dasharray="552.9"/></svg><div><span class="t n" id="tt"></span><span class="u">${c?'cardio':'recupero'}</span></div></div><button class="rb" id="${c?'cfin':'skip'}">${c?'Fatto':'Salta'}</button></div>`}
+if(ph=='rest'||ph=='cardio'){const c=ph=='cardio';ac=`<div class="rest"><span>${c?'<button class="rb" id="cstop">Stop</button>':''}</span><div class="ring"><svg viewBox="0 0 200 200"><circle class="rt" cx="100" cy="100" r="88"/><circle class="rp" id="rg" cx="100" cy="100" r="88" stroke-dasharray="552.9"/></svg><div><span class="t n" id="tt"></span><span class="u">${c?'cardio':wuRest?'dopo riscaldam.':'recupero'}</span></div></div><button class="rb" id="${c?'cfin':'skip'}">${c?'Fatto':'Salta'}</button></div>`}
+else if(askWU)ac=`<div class="wuq"><div class="wut">Riscaldamento prima di iniziare? <b class="n">${wk!=null?fk(wk)+' kg × 12':'leggero × 12'}</b></div><div class="wub"><button class="ab" id="wuy">Riscaldamento</button><button class="ab sec" id="wun">Salta</button></div></div>`;
+else if(inWU)ac=`<button class="ab" id="wud">${IC.check}Riscaldamento fatto</button>`;
 else{const full=d>=n;const txt=full?'Completato':it.min?(ph=='cdone'?'Cardio fatto':'Avvia '+it.min+' min'):'Serie fatta';
 ac=`<button class="ab${full?' off':''}" id="main">${full?IC.check:it.min&&ph!='cdone'?IC.play:IC.check}${txt}</button>`}
 const nd=!it.min&&nudge(it.id);
@@ -487,38 +521,42 @@ root.classList.toggle('go',go);root.style.setProperty('--k',w.c);document.docume
 root.innerHTML=`<div class="tb"><button class="ib" id="menu" aria-label="Menu">${IC.x}</button><span class="w"><i></i>${w.name} · ${a.cur+1}/${L.length}</span><span class="el n"><b id="el"></b><small id="eta"></small></span></div>
 <div class="pg"><i style="width:${dt/tot*100}%"></i></div>
 <div class="mn${fx}"><div class="lb">Esercizio ${a.cur+1} di ${L.length}</div><h2>${esc(nm(it))}</h2>
-<div class="chips">${it.min?`<span class="chip">${esc(it.note||'')}</span>`:`<span class="chip n">${it.s} × ${it.r}</span><button class="chip e" id="kg">${kgl(it.id)} ${IC.pen}</button>`}</div>
+<div class="chips">${it.min?`<span class="chip">${esc(it.note||'')}</span>`:`<button class="chip e n" id="sr">${it.s} × ${it.r} ${IC.pen}</button><button class="chip e" id="kg">${kgl(it.id)} ${IC.pen}</button>`}</div>
 ${nd?`<button class="nud" id="nud">${IC.upa}3 volte a ${fk(ld(it.id).kg)} kg: aumenta il carico</button>`:''}${it.min?'':`<button class="note${noteOf(it)?'':' em'}" id="nt">${IC.pen}<span>${noteOf(it)?esc(noteOf(it)):'Aggiungi nota'}</span></button>`}</div>
 <div class="sr${fx}">${srs}${a.log.length?`<button class="undo" id="undo">${IC.undo}Annulla</button>`:''}</div>
 <div class="ac">${ac}</div>
 <div class="ls">${ex}</div>`;
 const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
 on('main',()=>{unlockAudio();if(it.min&&ph!='cdone'&&ph!='cardio'){a.rest=null;a.cardio={end:Date.now()+it.min*60000,len:it.min*60000};save();render()}else serie()});
-on('skip',()=>{a.rest.end=Date.now();save();render()});
+on('skip',()=>{const t=Date.now();a.rest.end=t;a.ws=t;save();render()});
 on('cstop',()=>{a.cardio=null;save();render()});
 on('cfin',serie);
 on('undo',undo);
 on('kg',()=>editKg(it.id));
 on('nud',()=>editKg(it.id));
 on('nt',()=>editNote(it));
+on('sr',()=>editSR(a.cur));on('wuy',wuStart);on('wun',wuSkip);on('wud',wuDone);
 on('menu',actMenu);
-root.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j==a.cur)return;a.cur=j;a.cardio=null;save();render()});
+root.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j==a.cur)return;a.cur=j;a.cardio=null;if(!a.rest)a.ws=Date.now();save();render()});
 tick();
 const cu=root.querySelector('.li.cur');if(cu)cu.scrollIntoView({block:'nearest',behavior:fx?'smooth':'auto'});
 }
-function closeAct(){const r=$('#act .act');lastCur=-1;lastPh='';if(r){r.classList.add('leave');setTimeout(()=>{$('#act').innerHTML=''},300)}}
+function closeAct(){const r=$('#act .act');lastCur=-1;lastPh='';etaShown=0;if(r){r.classList.add('leave');setTimeout(()=>{$('#act').innerHTML=''},300)}}
 
-function remain(ph){const a=A(),L=its(),n=Date.now();let sets=0,card=0,doneS=0,cardDone=0;
-L.forEach((it,i)=>{const d=Math.min(dn(i),ns(it));if(it.min){if(d<1)card+=it.min*60000;else cardDone+=it.min*60000}else{sets+=ns(it)-d;doneS+=d}});
-if(ph=='cardio'||ph=='cdone'){const ci=L[a.cur];card=Math.max(0,card-ci.min*60000)+Math.max(0,a.cardio.end-n)}
-const el=n-a.start-cardDone;const per=doneS>=3?Math.min(240000,Math.max(70000,el/doneS)):130000;
-let r=sets*per+card;if(ph=='rest')r+=Math.max(0,a.rest.end-n)-REST*0.6;if(sets>0)r-=REST*0.6;return Math.max(0,r)}
+function remain(ph){const a=A(),L=its(),n=Date.now(),ci=a.cur;let r=0,sets=0,cardLeft=0;
+if(ph=='rest')r+=Math.max(0,a.rest.end-n);
+[ci,...L.map((_,i)=>i).filter(i=>i!=ci)].forEach(i=>{const it=L[i],d=Math.min(dn(i),ns(it));
+if(it.min){if(d<1){cardLeft=1;r+=i==ci&&a.cardio?Math.max(0,a.cardio.end-n):it.min*60000}return}
+const left=ns(it)-d;if(left<=0)return;const p=paceOf(it.id),cw=i==ci&&(ph=='work'||ph=='go');
+if(d==0&&S.set.warm){const st=a.wu[i];if(st==null)r+=WUP+WUR;else if(st=='on')r+=(cw?Math.max(5000,WUP-(n-(a.ws||n))):WUP)+WUR}
+for(let k=0;k<left;k++){let t=p;if(cw&&k==0&&a.wu[i]!='on'&&!(d==0&&S.set.warm&&a.wu[i]==null))t=Math.max(5000,p-(n-(a.ws||n)));r+=t+REST;sets++}});
+if(sets&&!cardLeft)r-=REST;return Math.max(0,r)}
 function tick(){
 const a=A();if(!a||!$('#act .act'))return;
 const ph=phase();
 if(ph!=lastPh){if((ph=='go'&&lastPh=='rest')||(ph=='cdone'&&lastPh=='cardio'))beep();rAct();return}
 const n=Date.now(),el=$('#el');if(el){const s=Math.floor((n-a.start)/1000);el.textContent=(s>=3600?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60)}
-const et=$('#eta');if(et)et.textContent='fine '+hm(n+remain(ph));
+const et=$('#eta');if(et){const e=n+remain(ph);if(!etaShown||Math.abs(e-etaShown)>=60000)etaShown=e;et.textContent='fine '+hm(etaShown)}
 const T=ph=='cardio'?a.cardio:ph=='rest'?a.rest:null;
 if(T){const r=T.end-n,tt=$('#tt'),rg=$('#rg');if(tt)tt.textContent=mmss(r);if(rg)rg.style.strokeDashoffset=552.9*(1-Math.max(0,r)/T.len)}
 }
@@ -557,28 +595,30 @@ const ex=its().map((it,i)=>{const l=ld(it.id);return{id:it.id,n:nm(it),kg:it.min
 const vol=ex.reduce((s,e)=>s+(e.kg||0)*e.r*e.done,0);
 return{id:a.start,w:a.w,date:dstr(a.start),start:a.start,end,dur:end-a.start,sets:ex.reduce((s,e)=>s+(e.min?0:e.done),0),vol,ex}}
 
+function learnPace(){const a=A();if(!a||!a.st)return;Object.entries(a.st).forEach(([id,arr])=>{if(!arr.length)return;const q=arr.slice().sort((x,y)=>x-y),m=q[Math.floor(q.length/2)];S.pace[id]=S.pace[id]?Math.round(S.pace[id]*0.4+m*0.6):Math.round(m)})}
 function summary(){
 const s=build(),w=W[s.w],all=doneAll();
 sheet(`<h3>${all?'Allenamento finito':'Termina allenamento'}</h3><div class="sub">${w.name} · ${orario(s)}</div>
 <div class="sumg"><div><b class="n">${dur(s.dur)}</b><span>Durata</span></div><div><b class="n">${s.sets}</b><span>Serie</span></div><div><b class="n">${Math.round(s.vol).toLocaleString('it-IT')}</b><span>Kg sollevati</span></div><div><b class="n">${s.ex.filter(e=>e.done>=e.s).length}/${s.ex.length}</b><span>Esercizi completi</span></div></div>
 <div class="sl">${s.ex.filter(e=>!e.min).map(e=>`<div><span>${esc(e.n)}</span><b>${fk(e.kg)} kg</b></div>`).join('')}</div>
 <button class="btn p" id="sv">Salva allenamento</button><button class="btn" id="bk">${all?'Indietro':'Continua ad allenarti'}</button>`);
-$('#sv').onclick=()=>{S.sessions.push(build());S.act=null;save();close();sleep();closeAct();tab='home';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab=='home'));render();toast('Allenamento salvato')};
+$('#sv').onclick=()=>{S.sessions.push(build());learnPace();S.act=null;save();close();sleep();closeAct();tab='home';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab=='home'));render();toast('Allenamento salvato')};
 $('#bk').onclick=close;
 }
 
 /* ---------- IMPOSTAZIONI / BACKUP ---------- */
 function settings(){
 sheet(`<h3>Impostazioni</h3><div class="sub">I dati restano su questo telefono.</div>
-<div class="set"><div class="row"><span>Suono a fine recupero</span><button class="tg${S.set.sound?' on':''}" id="snd" aria-label="Suono"></button></div></div>
+<div class="set"><div class="row"><span>Chiedi il riscaldamento</span><button class="tg${S.set.warm?' on':''}" id="wrm" aria-label="Riscaldamento"></button></div><div class="row"><span>Suono a fine recupero</span><button class="tg${S.set.sound?' on':''}" id="snd" aria-label="Suono"></button></div></div>
 <div class="sec">Backup</div>
 <button class="btn" id="ex">Esporta backup</button><button class="btn" id="im">Importa backup</button>
 <input type="file" id="fi" accept=".json,application/json" hidden>
 <div class="sec">Zona pericolosa</div><button class="btn d" id="rs">Cancella tutti i dati</button>`);
+$('#wrm').onclick=e=>{S.set.warm=!S.set.warm;save();e.currentTarget.classList.toggle('on',S.set.warm)};
 $('#snd').onclick=e=>{S.set.sound=!S.set.sound;save();e.currentTarget.classList.toggle('on',S.set.sound);if(S.set.sound){unlockAudio();beep()}};
 $('#ex').onclick=exportB;
 $('#im').onclick=()=>$('#fi').click();
-$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw 0;S.loads=d.loads||{};S.sessions=d.sessions;if(Array.isArray(d.weights))S.weights=d.weights;if(d.wgoal!=null)S.wgoal=d.wgoal;S.set=Object.assign(S.set,d.set||{});save();close();render();toast('Backup importato')}catch(x){toast('File non valido')}};r.readAsText(f)};
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw 0;S.loads=d.loads||{};S.sessions=d.sessions;if(Array.isArray(d.weights))S.weights=d.weights;if(d.wgoal!=null)S.wgoal=d.wgoal;if(d.notes)S.notes=d.notes;if(d.cfg)S.cfg=d.cfg;if(d.pace)S.pace=d.pace;S.set=Object.assign(S.set,d.set||{});save();close();render();toast('Backup importato')}catch(x){toast('File non valido')}};r.readAsText(f)};
 $('#rs').onclick=()=>{sheet(`<h3>Cancellare tutto?</h3><div class="sub">Allenamenti, carichi, pesate e statistiche verranno eliminati. Fai prima un backup.</div><button class="btn d" id="y">Cancella tutto</button><button class="btn" id="n">Annulla</button>`);$('#y').onclick=()=>{S={loads:{},sessions:[],weights:[],wgoal:69.9,set:{sound:false,hint:1},act:null};save();close();render();toast('Dati cancellati')};$('#n').onclick=close};
 }
 async function shareFile(blob,name,fallback){
@@ -587,7 +627,7 @@ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.downl
 return fallback?fallback():false}
 async function exportB(){
 S.set.lastBk=Date.now();S.set.bkSnooze=0;save();
-const data=JSON.stringify({v:2,app:'IRON',at:new Date().toISOString(),loads:S.loads,sessions:S.sessions,weights:S.weights,wgoal:S.wgoal,set:S.set});
+const data=JSON.stringify({v:2,app:'IRON',at:new Date().toISOString(),loads:S.loads,sessions:S.sessions,weights:S.weights,wgoal:S.wgoal,notes:S.notes,cfg:S.cfg,pace:S.pace,set:S.set});
 await shareFile(new Blob([data],{type:'application/json'}),'IRON-backup-'+dstr(Date.now())+'.json',async()=>{try{await navigator.clipboard.writeText(data);toast('Backup copiato negli appunti')}catch(e){toast('Esportazione non riuscita')}});
 }
 
@@ -640,7 +680,7 @@ $('#pm').onclick=()=>{cm.m--;if(cm.m<0){cm.m=11;cm.y--}cdir='il';rCal()};
 $('#nm').onclick=()=>{cm.m++;if(cm.m>11){cm.m=0;cm.y++}cdir='ir';rCal()};
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{sel=b.dataset.d;rCal()});
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const w=b.dataset.add,t=pdate(sel).getTime()+18*3600000;
-const ex=W[w].ex.map(it=>{const l=ld(it.id);return{id:it.id,n:nm(it),kg:it.min?null:l.kg,d:l.d,done:ns(it),s:ns(it),r:it.r||0,min:it.min||0}});
+const ex=effEx(w).map(it=>{const l=ld(it.id);return{id:it.id,n:nm(it),kg:it.min?null:l.kg,d:l.d,done:ns(it),s:ns(it),r:it.r||0,min:it.min||0}});
 S.sessions.push({id:t+Math.floor(Math.random()*1000),w,date:sel,start:t,end:t,dur:0,manual:1,sets:ex.reduce((s,e)=>s+(e.min?0:e.done),0),vol:ex.reduce((s,e)=>s+(e.kg||0)*e.r*e.done,0),ex});save();rCal();toast(W[w].name+' aggiunto')});
 document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const s=S.sessions.find(s=>s.id==+b.dataset.sh);if(s)shareImg(s)});
 document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=+b.dataset.del;sheet(`<h3>Eliminare l'allenamento?</h3><div class="sub">Sparirà anche dalle statistiche.</div><button class="btn d" id="y">Elimina</button><button class="btn" id="n">Annulla</button>`);$('#y').onclick=()=>{S.sessions=S.sessions.filter(s=>s.id!==id);save();close();rCal();toast('Eliminato')};$('#n').onclick=close});
