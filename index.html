@@ -16,7 +16,7 @@
 <style>
 :root{--bg:#0A0A0B;--s1:#141417;--s2:#1D1D22;--ln:#2A2A31;--ink:#F5F5F6;--mu:#8C8C96;--ac:#C6F432;--bt:#0A0A0B;--red:#FF5A5F;color-scheme:dark;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;margin:0}
-html,body{height:100%;background:var(--bg);overflow:hidden}
+html,body{height:100%;background:var(--bg);overflow:hidden}html{min-height:calc(100% + var(--gap,0px))}
 body{color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 @font-face{font-family:"Barlow";src:url(barlow-800.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:"Barlow";src:url(barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -41,7 +41,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 <body>
 
 <style>
-#app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+#app{position:fixed;inset:0;bottom:calc(-1*var(--gap,0px));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .view{padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 96px);max-width:560px;margin:0 auto}
 .view.ir{animation:inR .28s cubic-bezier(.2,.8,.3,1)}.view.il{animation:inL .28s cubic-bezier(.2,.8,.3,1)}
 .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
@@ -49,18 +49,18 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .hd p{color:var(--mu);font-size:15px;margin-top:4px}
 .ib{width:44px;height:44px;border-radius:50%;background:var(--s1);display:grid;place-items:center;flex:none}
 .ib svg{width:22px;height:22px}
-.tabs{position:fixed;left:12px;right:12px;bottom:max(10px,calc(var(--sb) - 12px));display:flex;padding:5px;background:rgba(34,34,40,.72);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.08);border-radius:36px;box-shadow:0 10px 30px rgba(0,0,0,.55);z-index:5;transform:translateZ(0);max-width:540px;margin:0 auto}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(max(10px,calc(var(--sb) - 12px)) - var(--gap,0px));display:flex;padding:5px;background:rgba(34,34,40,.72);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.08);border-radius:36px;box-shadow:0 10px 30px rgba(0,0,0,.55);z-index:5;transform:translateZ(0);max-width:540px;margin:0 auto}
 .tabs .tpill{position:absolute;left:0;top:5px;bottom:5px;border-radius:30px;background:rgba(255,255,255,.11);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .3s;pointer-events:none}
 .tabs button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mu);padding:7px 0 6px;min-height:48px;transition:color .2s}
 .tabs button svg{width:24px;height:24px;transition:transform .2s}
 .tabs button.on{color:var(--ac)}.tabs button.on svg{transform:translateY(-1px) scale(1.06)}
 .sec{font-size:13px;color:var(--mu);margin:26px 0 10px;font-weight:600}
 .card{background:var(--s1);border-radius:24px;padding:18px}
-.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px - var(--gap,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheetbg{position:fixed;inset:0;bottom:calc(-1*var(--gap,0px));bottom:calc(-1*var(--gap,0px));background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
 .sheetbg.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--s1);border-radius:28px 28px 0 0;padding:10px 20px calc(var(--sb) + 22px);z-index:41;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);max-height:90vh;overflow:auto;color:var(--ink)}
+.sheet{position:fixed;left:0;right:0;bottom:calc(-1*var(--gap,0px));max-width:560px;margin:0 auto;background:var(--s1);border-radius:28px 28px 0 0;padding:10px 20px calc(var(--sb) + 22px);z-index:41;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);max-height:90vh;overflow:auto;color:var(--ink)}
 .sheet.on{transform:none}
 .sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--ln);margin:0 auto 16px}
 .sheet h3{font-size:22px;font-weight:800;margin-bottom:4px}
@@ -106,7 +106,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 </div>
 
 <style>
-.act{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding:var(--st) 0 0;transition:background-color .4s,color .4s}
+.act{position:fixed;inset:0;bottom:calc(-1*var(--gap,0px));z-index:10;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding:var(--st) 0 0;transition:background-color .4s,color .4s}
 .act.enter{animation:up .36s cubic-bezier(.2,.9,.3,1)}
 .act.leave{animation:down .3s cubic-bezier(.5,0,.8,.4) forwards}
 .act.go{--bg:var(--k);--ink:#0A0A0B;--mu:rgba(10,10,11,.6);--s1:rgba(10,10,11,.08);--s2:rgba(10,10,11,.12);--ln:rgba(10,10,11,.16);--ac:#0A0A0B;--bt:var(--k)}
@@ -208,9 +208,9 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .sl{font-size:14px;color:var(--mu);margin-bottom:18px}
 .sl div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ln)}
 .sl div b{color:var(--ink);font-weight:600}
-.fin{position:fixed;inset:0;z-index:45;background:var(--k);color:#0A0A0B;overflow:auto;animation:up .42s cubic-bezier(.2,.9,.3,1)}
+.fin{position:fixed;inset:0;bottom:calc(-1*var(--gap,0px));z-index:45;background:var(--k);color:#0A0A0B;overflow:auto;animation:up .42s cubic-bezier(.2,.9,.3,1)}
 .fin.out{animation:down .3s cubic-bezier(.5,0,.8,.4) forwards}
-.fin canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.fin canvas{position:fixed;inset:0;width:100%;height:calc(100% + var(--gap,0px));pointer-events:none;z-index:2}
 .fw{position:relative;max-width:520px;margin:0 auto;padding:calc(var(--st) + 34px) 22px calc(var(--sb) + 26px)}
 .ft{font-weight:700;font-size:15px;opacity:.65}
 .fin h2{font-size:50px;line-height:1;letter-spacing:-.02em;margin:10px 0 26px}
@@ -514,6 +514,11 @@ return `<svg viewBox="0 0 360 300" class="wipart">${crane}${sign(90,92,0.95,lift
 function rWip(){page(`<div class="view wip"><div class="wipband"></div><div class="wipt">WORK IN<br>PROGRESS</div><div class="wips">La sezione per creare e modificare le tue schede sta arrivando.</div>${wipArt()}<div class="wipband b"></div></div>`)}
 function movePill(){const p=$('#tabs .tpill'),b=$('#tabs button.on');if(!p||!b)return;p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft}px)`}
 addEventListener('resize',()=>movePill());
+/* iOS in modalità app: a volte l'area visibile è più corta dello schermo e resta una fascia nera in basso */
+function fixGap(){const sa=navigator.standalone===true||(matchMedia&&matchMedia('(display-mode: standalone)').matches);let g=0;
+  if(sa){const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);g=Math.max(0,Math.round(sh-innerHeight));if(g>80)g=0}
+  document.documentElement.style.setProperty('--gap',g+'px')}
+fixGap();addEventListener('resize',fixGap);addEventListener('orientationchange',()=>setTimeout(fixGap,300));
 function page(h){$('#app').innerHTML=h;const v=$('#app .view');if(v&&anim){v.classList.add(anim)}anim=''}
 
 /* ---------- HOME ---------- */
