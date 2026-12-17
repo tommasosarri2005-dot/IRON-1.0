@@ -30,26 +30,33 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 @keyframes up{from{transform:translateY(100%)}}
 @keyframes down{to{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wip{text-align:center;position:relative}
+.wipband{height:16px;border-radius:6px;background:repeating-linear-gradient(-45deg,#E4FF1A 0 14px,#0A0A0B 14px 28px);margin:10px 0 22px;opacity:.95}
+.wipband.b{margin:18px 0 0}
+.wipt{font-size:46px;font-weight:900;line-height:.95;letter-spacing:-.02em;color:#E4FF1A;text-shadow:0 0 24px rgba(228,255,26,.25)}
+.wips{color:var(--mu);font-size:16px;margin:12px auto 6px;max-width:300px}
+.wipart{width:100%;display:block;margin-top:6px}
 </style>
 </head>
 <body>
 
 <style>
 #app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
-.view{padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 70px);max-width:560px;margin:0 auto}
+.view{padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 96px);max-width:560px;margin:0 auto}
 .view.ir{animation:inR .28s cubic-bezier(.2,.8,.3,1)}.view.il{animation:inL .28s cubic-bezier(.2,.8,.3,1)}
 .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .hd h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
 .hd p{color:var(--mu);font-size:15px;margin-top:4px}
 .ib{width:44px;height:44px;border-radius:50%;background:var(--s1);display:grid;place-items:center;flex:none}
 .ib svg{width:22px;height:22px}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:4px 6px max(2px,calc(var(--sb) - 31px));background:rgba(10,10,11,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--ln);z-index:5;transform:translateZ(0)}
-.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mu);padding:4px 0;min-height:44px;transition:color .2s}
+.tabs{position:fixed;left:12px;right:12px;bottom:max(10px,calc(var(--sb) - 12px));display:flex;padding:5px;background:rgba(34,34,40,.72);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.08);border-radius:36px;box-shadow:0 10px 30px rgba(0,0,0,.55);z-index:5;transform:translateZ(0);max-width:540px;margin:0 auto}
+.tabs .tpill{position:absolute;left:0;top:5px;bottom:5px;border-radius:30px;background:rgba(255,255,255,.11);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .3s;pointer-events:none}
+.tabs button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mu);padding:7px 0 6px;min-height:48px;transition:color .2s}
 .tabs button svg{width:24px;height:24px;transition:transform .2s}
 .tabs button.on{color:var(--ac)}.tabs button.on svg{transform:translateY(-1px) scale(1.06)}
 .sec{font-size:13px;color:var(--mu);margin:26px 0 10px;font-weight:600}
 .card{background:var(--s1);border-radius:24px;padding:18px}
-.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 62px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
 .sheetbg.on{opacity:1;pointer-events:auto}
@@ -90,10 +97,12 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 </style>
 <div id="app"></div>
 <div class="tabs" id="tabs">
+  <i class="tpill"></i>
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M5 8v8M19 8v8M8 6v12M16 6v12"/></svg>Allenamento</button>
   <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
   <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Statistiche</button>
   <button data-tab="peso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 9.5a6 6 0 018 0l-2.2 2.6a2.6 2.6 0 00-3.6 0z"/></svg>Peso</button>
+  <button data-tab="schede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Schede</button>
 </div>
 
 <style>
@@ -411,7 +420,7 @@ C:{name:'Legs',sub:'Gambe + richiamo upper',day:'Weekend',c:'#FF8A3D',ex:[
 {id:'push-down',s:4,r:12}]}
 };
 const SEEDW=[['2025-09-05',76.2],['2025-09-10',76.9],['2025-09-18',76.0],['2025-09-24',75.5],['2025-09-25',75.5],['2025-10-02',75.9],['2026-01-20',76.3],['2026-01-21',75.9],['2026-01-22',76.3],['2026-01-23',75.9],['2026-02-23',75.5],['2026-03-23',75.0],['2026-04-23',74.8],['2026-05-23',74.4],['2026-06-23',74.0],['2026-07-31',73.9],['2026-08-10',73.7],['2026-08-27',73.4],['2026-09-10',72.9],['2026-09-17',72.0],['2026-09-28',71.7],['2026-10-05',71.0],['2026-10-11',70.5],['2026-10-12',71.1],['2026-10-13',70.6],['2026-10-14',70.9],['2026-10-20',71.1],['2026-10-27',70.3],['2026-11-16',69.9],['2026-11-21',70.3],['2026-11-24',71.3]];
-const REST=90000,KEY='iron-v1',TABS=['home','cal','stats','peso'];
+const REST=90000,KEY='iron-v1',TABS=['home','cal','stats','peso','schede'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S;
@@ -483,8 +492,28 @@ async function wake(){try{if(S.act&&!wl&&'wakeLock'in navigator&&document.visibi
 function sleep(){try{wl&&wl.release()}catch(e){}wl=null}
 
 let tab='home',anim='';
-function setTab(t){if(t==tab){$('#app').scrollTo({top:0,behavior:'smooth'});return}anim=TABS.indexOf(t)>TABS.indexOf(tab)?'ir':'il';tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==t));$('#app').scrollTop=0;render()}
+function setTab(t){if(t==tab){$('#app').scrollTo({top:0,behavior:'smooth'});return}requestAnimationFrame(movePill);anim=TABS.indexOf(t)>TABS.indexOf(tab)?'ir':'il';tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==t));$('#app').scrollTop=0;render()}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function wipArt(){
+const Y='#E4FF1A',K='#0A0A0B';
+const sign=(x,y,s,inner)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-50" y="-50" width="100" height="100" rx="12" transform="rotate(45)" fill="${Y}"/><rect x="-43" y="-43" width="86" height="86" rx="8" transform="rotate(45)" fill="none" stroke="${K}" stroke-width="4"/><g transform="translate(-50 -50)">${inner}</g></g>`;
+const helmet=(cx,cy)=>`<path d="M${cx-8} ${cy-2}a8 8 0 0116 0z" fill="${K}"/><rect x="${cx-10}" y="${cy-3}" width="20" height="3" rx="1.5" fill="${K}"/><circle cx="${cx}" cy="${cy+4}" r="6" fill="${K}"/>`;
+const lifter=`<rect x="24" y="27" width="52" height="6" rx="2" fill="${K}"/><rect x="23" y="24" width="4" height="12" fill="${K}"/><rect x="73" y="24" width="4" height="12" fill="${K}"/>`
+ +`<path d="M34 33L37 47M66 33L63 47" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`+helmet(50,42)
+ +`<path d="M33 50H67L58 66H42Z" fill="${K}"/><path d="M43 66L37 80M57 66L63 80" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M31 81h9M60 81h9" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`;
+const barrow=`${helmet(34,30)}<path d="M30 40L44 40L48 58L36 58Z" fill="${K}"/><path d="M44 44L58 52" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M40 58L32 78M44 58L52 76" stroke="${K}" stroke-width="6.5" stroke-linecap="round"/>`
+ +`<path d="M56 54L84 54L78 68L62 68Z" fill="${K}"/><path d="M56 52L60 54" stroke="${K}" stroke-width="4"/><circle cx="74" cy="75" r="6" fill="none" stroke="${K}" stroke-width="4"/><circle cx="66" cy="50" r="6" fill="${K}"/><circle cx="76" cy="49" r="7" fill="${K}"/><circle cx="76" cy="49" r="2" fill="${Y}"/>`;
+const wrench=`${helmet(38,28)}<path d="M28 38H48L45 58H31Z" fill="${K}"/><path d="M46 41L60 30" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M58 32L70 20" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M66 18a6 6 0 108 8l-3-1-2-2z" fill="${K}"/>`
+ +`<path d="M33 58L28 76M43 58L46 76" stroke="${K}" stroke-width="6.5" stroke-linecap="round"/>`
+ +`<rect x="52" y="70" width="30" height="5" rx="2" fill="${K}"/><rect x="50" y="62" width="7" height="21" rx="2" fill="${K}"/><rect x="77" y="62" width="7" height="21" rx="2" fill="${K}"/>`;
+const crane=`<g stroke="${Y}" stroke-width="2.4" fill="none" opacity=".55"><path d="M300 260V40M290 260V40M290 40H360M300 40L250 40M250 40H240"/><path d="M290 60L300 50M290 80L300 70M290 100L300 90M290 120L300 110M290 140L300 130M290 160L300 150M290 180L300 170M290 200L300 190M290 220L300 210M290 240L300 230"/><path d="M290 40L320 18L360 40M320 18V40"/><path d="M262 40V96"/></g>`
+ +`<g opacity=".75"><path d="M255 114V106a7 7 0 0114 0V114" stroke="${Y}" stroke-width="4" fill="none"/><circle cx="262" cy="122" r="13" fill="${Y}"/></g>`;
+return `<svg viewBox="0 0 360 300" class="wipart">${crane}${sign(90,92,0.95,lifter)}${sign(200,190,0.82,barrow)}${sign(76,232,0.62,wrench)}
+<g fill="${Y}" opacity=".5"><circle cx="160" cy="70" r="2"/><circle cx="182" cy="92" r="1.6"/><circle cx="150" cy="118" r="1.4"/><circle cx="240" cy="268" r="1.8"/><circle cx="20" cy="150" r="1.6"/></g></svg>`}
+
+function rWip(){page(`<div class="view wip"><div class="wipband"></div><div class="wipt">WORK IN<br>PROGRESS</div><div class="wips">La sezione per creare e modificare le tue schede sta arrivando.</div>${wipArt()}<div class="wipband b"></div></div>`)}
+function movePill(){const p=$('#tabs .tpill'),b=$('#tabs button.on');if(!p||!b)return;p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft}px)`}
+addEventListener('resize',()=>movePill());
 function page(h){$('#app').innerHTML=h;const v=$('#app .view');if(v&&anim){v.classList.add(anim)}anim=''}
 
 /* ---------- HOME ---------- */
@@ -978,7 +1007,8 @@ function render(){
 if(S.act){$('#tabs').style.display='none';rAct();wake();return}
 $('#tabs').style.display='';document.documentElement.style.removeProperty('--ac');
 if(!$('#act .act'))$('#act').innerHTML='';
-if(tab=='home')rHome();else if(tab=='cal')rCal();else if(tab=='stats')rStats();else rPeso();
+if(tab=='home')rHome();else if(tab=='cal')rCal();else if(tab=='stats')rStats();else if(tab=='schede')rWip();else rPeso();
+requestAnimationFrame(movePill);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wl=null;if(S.act){wake();tick()}}});
 document.addEventListener('click',()=>{if(S.act)wake()},true);
