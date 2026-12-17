@@ -515,10 +515,15 @@ function rWip(){page(`<div class="view wip"><div class="wipband"></div><div clas
 function movePill(){const p=$('#tabs .tpill'),b=$('#tabs button.on');if(!p||!b)return;p.style.width=b.offsetWidth+'px';p.style.transform=`translateX(${b.offsetLeft}px)`}
 addEventListener('resize',()=>movePill());
 /* iOS in modalità app: a volte l'area visibile è più corta dello schermo e resta una fascia nera in basso */
-function fixGap(){const sa=navigator.standalone===true||(matchMedia&&matchMedia('(display-mode: standalone)').matches);let g=0;
-  if(sa){const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);g=Math.max(0,Math.round(sh-innerHeight));if(g>80)g=0}
+function fixGap(){const sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);let g=0;
+  if(sa){/* misura dove finiscono davvero gli elementi fissi, non quello che dichiara iOS */
+    let pr=document.getElementById('gapProbe');if(!pr){pr=document.createElement('i');pr.id='gapProbe';pr.style.cssText='position:fixed;top:0;bottom:0;left:0;width:1px;visibility:hidden;pointer-events:none';document.body.appendChild(pr)}
+    const fh=pr.getBoundingClientRect().height,port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
+    g=Math.round(sh-fh);if(g<0||g>80)g=0}
   document.documentElement.style.setProperty('--gap',g+'px')}
-fixGap();addEventListener('resize',fixGap);addEventListener('orientationchange',()=>setTimeout(fixGap,300));
+fixGap();addEventListener('resize',fixGap);addEventListener('load',fixGap);addEventListener('pageshow',fixGap);
+addEventListener('orientationchange',()=>setTimeout(fixGap,300));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fixGap,100)});
+[300,1000,2500].forEach(t=>setTimeout(fixGap,t));
 function page(h){$('#app').innerHTML=h;const v=$('#app .view');if(v&&anim){v.classList.add(anim)}anim=''}
 
 /* ---------- HOME ---------- */
