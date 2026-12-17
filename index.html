@@ -416,6 +416,8 @@ upa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.
 plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" width="20" height="20"><path d="M12 5v14M5 12h14"/></svg>'
 };
 
+const addOf=d=>{const m=/^\s*\+\s*(\d+(?:[.,]\d+)?)/.exec(d||'');return m?parseFloat(m[1].replace(',','.')):0};
+const effKg=(kg,d)=>Math.round((kg+addOf(d))*100)/100;
 const ld=id=>S.loads[id]||{kg:EX[id].kg,d:EX[id].d};
 const fk=v=>v==null||v===''?'—':String(Math.round(v*100)/100).replace('.',',');
 const f1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
@@ -775,7 +777,7 @@ const mxd=Math.max(...wdc),topI=wdc.indexOf(mxd);
 const timed=ss.filter(s=>!s.manual&&s.dur>0),avgD=timed.length?timed.reduce((a,s)=>a+s.dur,0)/timed.length:0;
 const vol=ss.reduce((a,s)=>a+s.vol,0),sets=ss.reduce((a,s)=>a+s.sets,0);
 const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
-const prog={};ss.forEach(s=>s.ex.forEach(e=>{if(e.min||e.kg==null||!e.done)return;(prog[e.id]=prog[e.id]||[]);const p=prog[e.id];if(p.length&&p[p.length-1].date==s.date)p[p.length-1].kg=e.kg;else p.push({date:s.date,kg:e.kg})}));
+const prog={};ss.forEach(s=>s.ex.forEach(e=>{if(e.min||e.kg==null||!e.done)return;(prog[e.id]=prog[e.id]||[]);const p=prog[e.id];const K=effKg(e.kg,e.d);if(p.length&&p[p.length-1].date==s.date)p[p.length-1].kg=K;else p.push({date:s.date,kg:K})}));
 const pl=Object.entries(prog).map(([id,p])=>{const f=p[0].kg,l=p[p.length-1].kg,pc=f?(l-f)/f*100:0;return{id,p,f,l,pc}}).sort((a,b)=>b.pc-a.pc);
 const GL=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'],GF=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
 page(`<div class="view">${head}
