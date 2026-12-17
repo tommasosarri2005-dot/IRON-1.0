@@ -51,8 +51,9 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .ib svg{width:22px;height:22px}
 .tabs{position:fixed;left:12px;right:12px;bottom:auto;top:calc(var(--H,100vh) - max(10px,calc(var(--sb) - 12px)));display:flex;padding:5px;background:rgba(34,34,40,.72);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.08);border-radius:36px;box-shadow:0 10px 30px rgba(0,0,0,.55);z-index:5;transform:translate3d(0,-100%,0);max-width:540px;margin:0 auto}
 .tabs .tpill{position:absolute;left:0;top:5px;bottom:5px;border-radius:30px;background:rgba(255,255,255,.11);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .3s;pointer-events:none}
-.tabs button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mu);padding:7px 0 6px;min-height:48px;transition:color .2s}
-.tabs button svg{width:24px;height:24px;transition:transform .2s}
+.tabs button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mu);padding:11px 0;min-height:50px;transition:color .2s}
+.tabs .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tabs button svg{width:26px;height:26px;transition:transform .2s}
 .tabs button.on{color:var(--ac)}.tabs button.on svg{transform:translateY(-1px) scale(1.06)}
 .sec{font-size:13px;color:var(--mu);margin:26px 0 10px;font-weight:600}
 .card{background:var(--s1);border-radius:24px;padding:18px}
@@ -98,11 +99,11 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 <div id="app"></div>
 <div class="tabs" id="tabs">
   <i class="tpill"></i>
-  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M5 8v8M19 8v8M8 6v12M16 6v12"/></svg>Allenamento</button>
-  <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
-  <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Statistiche</button>
-  <button data-tab="peso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 9.5a6 6 0 018 0l-2.2 2.6a2.6 2.6 0 00-3.6 0z"/></svg>Peso</button>
-  <button data-tab="schede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Schede</button>
+  <button aria-label="Allenamento" data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M5 8v8M19 8v8M8 6v12M16 6v12"/></svg><span class="tl">Allenamento</span></button>
+  <button aria-label="Calendario" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="tl">Calendario</span></button>
+  <button aria-label="Statistiche" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg><span class="tl">Statistiche</span></button>
+  <button aria-label="Peso" data-tab="peso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 9.5a6 6 0 018 0l-2.2 2.6a2.6 2.6 0 00-3.6 0z"/></svg><span class="tl">Peso</span></button>
+  <button aria-label="Schede" data-tab="schede"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="tl">Schede</span></button>
 </div>
 
 <style>
