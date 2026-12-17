@@ -36,20 +36,20 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
 <style>
 #app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
-.view{padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 84px);max-width:560px;margin:0 auto}
+.view{padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 76px);max-width:560px;margin:0 auto}
 .view.ir{animation:inR .28s cubic-bezier(.2,.8,.3,1)}.view.il{animation:inL .28s cubic-bezier(.2,.8,.3,1)}
 .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .hd h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
 .hd p{color:var(--mu);font-size:15px;margin-top:4px}
 .ib{width:44px;height:44px;border-radius:50%;background:var(--s1);display:grid;place-items:center;flex:none}
 .ib svg{width:22px;height:22px}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 6px max(6px,calc(var(--sb) - 18px));background:rgba(10,10,11,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--ln);z-index:5;transform:translateZ(0)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:5px 6px max(4px,calc(var(--sb) - 26px));background:rgba(10,10,11,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--ln);z-index:5;transform:translateZ(0)}
 .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mu);padding:4px 0;min-height:44px;transition:color .2s}
 .tabs button svg{width:24px;height:24px;transition:transform .2s}
 .tabs button.on{color:var(--ac)}.tabs button.on svg{transform:translateY(-1px) scale(1.06)}
 .sec{font-size:13px;color:var(--mu);margin:26px 0 10px;font-weight:600}
 .card{background:var(--s1);border-radius:24px;padding:18px}
-.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 76px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 68px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
 .sheetbg.on{opacity:1;pointer-events:auto}
@@ -67,7 +67,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 <style>
 .wk{display:block;width:100%;text-align:left;border-radius:26px;padding:20px;background:var(--s1);margin-bottom:12px;position:relative;overflow:hidden;transition:transform .12s}
 .wk:active{transform:scale(.98)}
-.wk .let{position:absolute;right:-6px;top:-30px;font-size:170px;font-weight:900;line-height:1;opacity:.09}
+.wk .let{position:absolute;right:16px;top:-2px;font-size:170px;font-weight:900;line-height:1;opacity:.09}
 .wk .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--k)}
 .wk .tag i{width:8px;height:8px;border-radius:50%;background:var(--k)}
 .wk h2{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
@@ -81,7 +81,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .wk.big .go{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:#0A0A0B;color:var(--k);font-weight:800;font-size:17px;padding:14px 22px;border-radius:99px}
 .wk.big .let{opacity:.13}
 .sm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.sm .wk{margin:0;padding:18px}.sm .wk h2{font-size:24px}.sm .wk .let{font-size:120px;top:-18px}
+.sm .wk{margin:0;padding:18px}.sm .wk h2{font-size:24px}.sm .wk .let{font-size:120px;top:6px;right:12px}
 .tip{display:flex;gap:12px;align-items:flex-start;background:var(--s1);border-radius:18px;padding:14px 16px;font-size:14px;color:var(--mu);margin-bottom:16px}
 .tip b{color:var(--ink)}
 .tip button{margin-left:auto;color:var(--mu);font-size:20px;line-height:1;padding:0 4px}
