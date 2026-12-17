@@ -250,6 +250,8 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .add button{min-height:52px;border-radius:16px;background:var(--s1);font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px}
 .add button i{width:10px;height:10px;border-radius:50%;background:var(--k)}
 .add.sp button{min-height:46px;font-size:14px;gap:6px}
+.si{display:inline-flex;color:var(--k);flex:none}.si svg{width:20px;height:20px}.si.sm svg{width:13px;height:13px}
+.ss .tag .si svg{width:22px;height:22px}
 .dc .sd{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:2px}
 .dc .sd i{width:5px;height:5px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .dc.h.so{color:#0A0A0B}
@@ -720,6 +722,15 @@ if(!ok){sheet(`<h3>Il tuo allenamento</h3><div class="sub">Tieni premuto sull'im
 
 /* ---------- CALENDARIO ---------- */
 const SP=[{k:'padel',l:'D',n:'Padel',c:'#F5F5F6'},{k:'corsa',l:'E',n:'Corsa',c:'#FF4D6D'},{k:'corpo',l:'F',n:'Corpo libero',c:'#E040FB'},{k:'nuoto',l:'G',n:'Nuoto',c:'#3D5AFE'},{k:'calcetto',l:'H',n:'Calcetto',c:'#1DE9B6'},{k:'rifinitura',l:'I',n:'Rifinitura',c:'#FFC400'}];
+const SPI={
+padel:'<svg viewBox="0 0 24 24"><g transform="rotate(-40 12 12)"><rect x="6.5" y="1.5" width="11" height="13" rx="5.5" fill="currentColor"/><rect x="10.6" y="14" width="2.8" height="7.5" rx="1.4" fill="currentColor"/><g fill="#141417"><circle cx="10" cy="5.5" r=".95"/><circle cx="14" cy="5.5" r=".95"/><circle cx="12" cy="8" r=".95"/><circle cx="10" cy="10.5" r=".95"/><circle cx="14" cy="10.5" r=".95"/></g></g><circle cx="19.6" cy="17.4" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+corsa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4" r="2" fill="currentColor" stroke="none"/><path d="M8 9.5l3.5-2.5 3 1.5 2 3.5h3"/><path d="M11.5 7l-1.5 6 4 3-1 5"/><path d="M10 13l-3 3H4"/></svg>',
+corpo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2" fill="currentColor" stroke="none"/><path d="M4 7l8 2 8-2"/><path d="M12 9v5"/><path d="M12 14l-4 7M12 14l4 7"/></svg>',
+nuoto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="7" r="2" fill="currentColor" stroke="none"/><path d="M4 12l5-4 4 2.5 3 2"/><path d="M2 17c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/></svg>',
+calcetto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.3 2.4-1.3 3.8h-4l-1.3-3.8z" fill="currentColor"/><path d="M12 3v4.5M15.3 9.9l4.6-1.6M14 13.7l2.6 4.3M10 13.7l-2.6 4.3M8.7 9.9L4.1 8.3"/></svg>',
+rifinitura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3h3l5 15h-13z"/><path d="M8.2 10h7.6M7 14h10"/><path d="M3 21h18"/></svg>'
+};
+const spIc=k=>SPI[k]||'';
 const spOf=k=>SP.find(x=>x.k==k)||{n:k,l:'?',c:'#8C8C96'};
 let cm=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),sel=dstr(Date.now()),cdir='',cmode='m',cyear=new Date().getFullYear();
 function dayMap(){const by={};S.sessions.forEach(s=>{(by[s.date]=by[s.date]||{g:[],s:[]}).g.push(s)});S.acts.forEach(a=>{(by[a.date]=by[a.date]||{g:[],s:[]}).s.push(a)});return by}
@@ -751,9 +762,9 @@ ${ds.map(s=>`<div class="ss" style="--k:${W[s.w].c}"><div class="r"><span class=
 <div class="mt">${s.manual?'Aggiunto a mano':`<b>${dur(s.dur)}</b> · ${s.sets} serie · ${Math.round(s.vol).toLocaleString('it-IT')} kg`}</div>
 ${s.manual?'':`<details><summary>Vedi esercizi</summary>${s.ex.filter(e=>!e.min).map(e=>`<div class="ex"><span>${esc(e.n)} · ${e.done}/${e.s}</span><b>${fk(e.kg)} kg</b></div>`).join('')}</details>`}
 <div class="bt">${s.manual?'':`<button class="sh" data-sh="${s.id}">Condividi</button>`}<button class="del" data-del="${s.id}">Elimina</button></div></div>`).join('')}
-${e.s.map(a=>{const x=spOf(a.k);return`<div class="ss" style="--k:${x.c}"><div class="r"><span class="tag"><i></i>${x.n} <span style="color:var(--mu);font-weight:600;font-size:15px">· ${x.l}</span></span><span class="n" style="font-weight:700">${a.min?a.min+' min':''}</span></div><div class="bt"><button data-adur="${a.id}">${a.min?'Cambia durata':'Aggiungi durata'}</button><button class="del" data-adel="${a.id}">Elimina</button></div></div>`}).join('')}
+${e.s.map(a=>{const x=spOf(a.k);return`<div class="ss" style="--k:${x.c}"><div class="r"><span class="tag"><span class="si">${spIc(a.k)}</span>${x.n} <span style="color:var(--mu);font-weight:600;font-size:15px">· ${x.l}</span></span><span class="n" style="font-weight:700">${a.min?a.min+' min':''}</span></div><div class="bt"><button data-adur="${a.id}">${a.min?'Cambia durata':'Aggiungi durata'}</button><button class="del" data-adel="${a.id}">Elimina</button></div></div>`}).join('')}
 ${sel<=td?`<div class="fl" style="margin:${ds.length||e.s.length?14:0}px 0 6px 4px">Palestra</div><div class="add">${['A','B','C'].map(w=>`<button data-add="${w}" style="--k:${W[w].c}"><i></i>${W[w].name}</button>`).join('')}</div>
-<div class="fl" style="margin:14px 0 6px 4px">Sport</div><div class="add sp">${SP.map(x=>`<button data-sp="${x.k}" style="--k:${x.c}"><i></i>${x.n}</button>`).join('')}</div>`:`<div style="color:var(--mu);font-size:15px">Giorno futuro.</div>`}
+<div class="fl" style="margin:14px 0 6px 4px">Sport</div><div class="add sp">${SP.map(x=>`<button data-sp="${x.k}" style="--k:${x.c}"><span class="si">${spIc(x.k)}</span>${x.n}</button>`).join('')}</div>`:`<div style="color:var(--mu);font-size:15px">Giorno futuro.</div>`}
 </div>`}
 function bindMonth(){
 $('#pm').onclick=()=>{cm.m--;if(cm.m<0){cm.m=11;cm.y--}cdir='il';rCal()};
@@ -784,7 +795,7 @@ return`<button class="ym${y==cm.y&&m==cm.m?' cur':''}" data-ym="${m}"><span clas
 return`<div class="mh"><button class="ib" id="py" aria-label="Anno precedente">${IC.l}</button><b>${y}</b><button class="ib" id="ny" aria-label="Anno successivo">${IC.r}</button></div>
 <div class="ys ${cdir}"><div><b class="n">${act.length}</b><span>giorni attivi</span></div><div><b class="n">${best}</b><span>settimane di fila</span></div><div><b>${bm?MES[bi].slice(0,1).toUpperCase()+MES[bi].slice(1,3):'—'}</b><span>mese migliore</span></div></div>
 <div class="yy ${cdir}">${months}</div>
-<div class="yl">${['A','B','C'].map(w=>`<span><i style="background:${W[w].c}"></i>${w} · ${W[w].name}</span>`).join('')}${SP.map(x=>`<span><i style="background:${x.c}"></i>${x.l} · ${x.n}</span>`).join('')}</div>`}
+<div class="yl">${['A','B','C'].map(w=>`<span><i style="background:${W[w].c}"></i>${w} · ${W[w].name}</span>`).join('')}${SP.map(x=>`<span style="--k:${x.c}"><span class="si sm">${spIc(x.k)}</span>${x.l} · ${x.n}</span>`).join('')}</div>`}
 function bindYear(){
 $('#py').onclick=()=>{cyear--;cdir='il';rCal()};$('#ny').onclick=()=>{cyear++;cdir='ir';rCal()};
 document.querySelectorAll('[data-ym]').forEach(b=>b.onclick=()=>{cm={y:cyear,m:+b.dataset.ym};cmode='m';cdir='zi';rCal()});
