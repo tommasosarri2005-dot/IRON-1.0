@@ -420,6 +420,10 @@ if(!Array.isArray(S.weights)){S.weights=SEEDW.map(([d,kg])=>({d,kg}))}
 if(S.wgoal==null)S.wgoal=69.9;
 S.notes=S.notes||{};S.cfg=S.cfg||{};S.acts=S.acts||[];S.pace=S.pace||{};if(S.set.warm==null)S.set.warm=true;if(!S.set.since)S.set.since=Date.now();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function loadAt(id,date,skip){const L=S.sessions.filter(x=>x!==skip).map(x=>({x,e:x.ex.find(e=>e.id==id&&!e.min)})).filter(o=>o.e&&o.e.kg!=null).sort((a,b)=>a.x.date<b.x.date?-1:a.x.date>b.x.date?1:a.x.start-b.x.start);
+let r=null;for(const o of L){if(o.x.date<=date)r=o.e;else break}if(!r){const nx=L.find(o=>o.x.date>date);if(nx)r=nx.e}return r?{kg:r.kg,d:r.d||''}:null}
+function fixManual(s0){s0.ex.forEach(e=>{if(e.min)return;const r=loadAt(e.id,s0.date,s0);if(r){e.kg=r.kg;e.d=r.d}});s0.vol=s0.ex.reduce((a,e)=>a+(e.kg||0)*e.r*e.done,0)}
+if(!S.set.mig1){S.sessions.filter(x=>x.manual).sort((a,b)=>a.date<b.date?-1:1).forEach(fixManual);S.set.mig1=1}
 save();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -757,7 +761,7 @@ $('#nm').onclick=()=>{cm.m++;if(cm.m>11){cm.m=0;cm.y++}cdir='ir';rCal()};
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{sel=b.dataset.d;rCal()});
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const w=b.dataset.add,t=pdate(sel).getTime()+18*3600000;
 const ex=effEx(w).map(it=>{const l=ld(it.id);return{id:it.id,n:nm(it),kg:it.min?null:l.kg,d:l.d,done:ns(it),s:ns(it),r:it.r||0,min:it.min||0}});
-S.sessions.push({id:t+Math.floor(Math.random()*1000),w,date:sel,start:t,end:t,dur:0,manual:1,sets:ex.reduce((s,e)=>s+(e.min?0:e.done),0),vol:ex.reduce((s,e)=>s+(e.kg||0)*e.r*e.done,0),ex});save();rCal();toast(W[w].name+' aggiunto')});
+const ns0={id:t+Math.floor(Math.random()*1000),w,date:sel,start:t,end:t,dur:0,manual:1,sets:ex.reduce((s,e)=>s+(e.min?0:e.done),0),vol:0,ex};fixManual(ns0);S.sessions.push(ns0);save();rCal();toast(W[w].name+' aggiunto')});
 document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const k=b.dataset.sp;S.acts.push({id:Date.now()+Math.floor(Math.random()*1000),k,date:sel,min:0});save();rCal();toast(spOf(k).n+' segnato')});
 document.querySelectorAll('[data-adur]').forEach(b=>b.onclick=()=>{const a=S.acts.find(x=>x.id==+b.dataset.adur);if(!a)return;
 sheet(`<h3>${spOf(a.k).n} · durata</h3><div class="sub">Facoltativa: scegli o scrivi i minuti.</div><div class="steps">${[30,45,60,90].map(m=>`<button data-mn="${m}" class="n">${m}′</button>`).join('')}</div><div class="fl">Minuti</div><input id="amn" inputmode="numeric" value="${a.min||''}" placeholder="es. 75"><div style="height:16px"></div><button class="btn p" id="asv">Salva</button>${a.min?'<button class="btn" id="arm">Togli durata</button>':''}`);
