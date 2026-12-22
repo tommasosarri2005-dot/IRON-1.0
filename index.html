@@ -200,6 +200,8 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 <div id="act"></div>
 
 <style>
+.lt{font-size:14px;color:var(--mu);font-weight:500;margin-top:10px}.lt b{color:var(--ink);font-weight:700}.act.go .lt,.act.go .lt b{color:inherit}
+.ktot{font-size:13.5px;color:var(--mu);margin:4px 2px 14px;line-height:1.4}.ktot b{color:var(--ink)}
 .psr{display:flex;align-items:center;gap:12px;padding:6px 0}.psr span{flex:1;font-weight:700;color:var(--mu)}.psr input{width:120px;text-align:center;font-size:22px;font-weight:800;padding:10px}.psr b{color:var(--mu);font-weight:700}
 #many{margin-bottom:12px}
 .tbl{display:flex;gap:8px}
@@ -274,7 +276,8 @@ body.hasmini .view{padding-bottom:calc(var(--sb) + 170px)}
 .add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .add button{min-height:52px;border-radius:16px;background:var(--s1);font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px}
 .add button i{width:10px;height:10px;border-radius:50%;background:var(--k)}
-.add.sp button{min-height:46px;font-size:14px;gap:6px}
+.add.sp{grid-template-columns:repeat(12,minmax(0,1fr))}.add.sp button{grid-column:span 3;min-height:62px;font-size:12.5px;gap:4px;flex-direction:column;white-space:nowrap}.add.sp button:nth-child(n+5){grid-column:span 4}
+#kms{background:var(--bg)}
 .add button .si svg{width:20px;height:20px}.wk .tag .si svg{width:16px;height:16px}
 .kpb{display:block;text-align:left;width:100%;background:var(--s1);border-radius:20px;padding:16px;font:inherit;color:inherit}.kpb b{display:block;font-size:28px;font-weight:800;line-height:1.1}.kpb span{font-size:13px;color:var(--ac);font-weight:700}
 .qh{background:var(--ac);color:#0A0A0B;border-radius:22px;padding:18px;margin-bottom:12px}.qk{font-size:52px;font-weight:800;line-height:1}.qk small{font-size:22px}.qt{font-size:17px;margin-top:6px}
@@ -323,7 +326,7 @@ body.hasmini .view{padding-bottom:calc(var(--sb) + 170px)}
 .hero{background:var(--ac);color:#0A0A0B;border-radius:26px;padding:22px}
 .hero .big{font-size:72px;font-weight:800;line-height:.95;letter-spacing:-.03em}
 .hero .l{font-weight:700;font-size:16px;margin-top:4px}
-.hero .r{display:flex;gap:20px;margin-top:18px;flex-wrap:wrap}
+.hero .r{display:grid;grid-template-columns:auto 1fr auto;gap:16px;margin-top:18px}
 .hero .r b{display:block;font-size:26px;font-weight:800;line-height:1.1}
 .hero .r span{font-size:13px;font-weight:600;opacity:.65}
 .kp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
@@ -461,8 +464,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function loadAt(id,date,skip){const L=S.sessions.filter(x=>x!==skip).map(x=>({x,e:x.ex.find(e=>e.id==id&&!e.min)})).filter(o=>o.e&&o.e.kg!=null).sort((a,b)=>a.x.date<b.x.date?-1:a.x.date>b.x.date?1:a.x.start-b.x.start);
 let r=null;for(const o of L){if(o.x.date<=date)r=o.e;else break}if(!r){const nx=L.find(o=>o.x.date>date);if(nx)r=nx.e}return r?{kg:r.kg,d:r.d||'',ps:r.ps}:null}
 function fixManual(s0){s0.ex.forEach(e=>{if(e.min)return;const r=loadAt(e.id,s0.date,s0);if(r){e.kg=r.kg;e.d=r.d;if(r.ps)e.ps=r.ps.slice(0,e.s);else delete e.ps}});s0.vol=s0.ex.reduce((a,e)=>a+volOf(e),0)}
-if(!S.set.mig1){S.sessions.filter(x=>x.manual).sort((a,b)=>a.date<b.date?-1:1).forEach(fixManual);S.set.mig1=1}
-save();
+S.kind=S.kind||{};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 const IC={
@@ -480,17 +482,24 @@ upa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.
 plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" width="20" height="20"><path d="M12 5v14M5 12h14"/></svg>'
 };
 
-const addOf=d=>{const m=/^\s*\+\s*(\d+(?:[.,]\d+)?)/.exec(d||'');return m?parseFloat(m[1].replace(',','.')):0};
+const BAR0={'panca-piana':20},KL={tot:'',lato:'a lato',br:'a braccio'};
+const kindOf=(id,d)=>S.kind[id]||{m:/\blato\b/i.test(d||'')?'lato':/\bbracci/i.test(d||'')?'br':'tot',bar:BAR0[id]||0};
+const realKg=(id,kg,d,k)=>{if(kg==null)return 0;k=k||kindOf(id,d);const v=kg+addOf(d);return k.m=='lato'?v*2+(k.bar||0):k.m=='br'?v*2:v};
+const restD=d=>(d||'').replace(/\b(a|per)\s+(lato|braccio)\b/ig,'').replace(/^[\s·,]+|[\s·,]+$/g,'');
+const addOf=d=>{const m=/(?:^|·)\s*\+\s*(\d+(?:[.,]\d+)?)/.exec(d||'');return m?parseFloat(m[1].replace(',','.')):0};
 const effKg=(kg,d)=>Math.round((kg+addOf(d))*100)/100;
 const ld=id=>S.loads[id]||{kg:EX[id].kg,d:EX[id].d};
 const fk=v=>v==null||v===''?'—':String(Math.round(v*100)/100).replace('.',',');
 const f1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',');
 const kgl=id=>{const l=ld(id);if(l.ps&&l.ps.length){const mn=Math.min(...l.ps),mx=Math.max(...l.ps);return(mn==mx?fk(mx):fk(mn)+'–'+fk(mx))+' kg'+(l.d?' '+esc(l.d):'')}return l.kg==null?'Imposta carico':fk(l.kg)+' kg'+(l.d?' '+esc(l.d):'')};
 const setKg=(id,k)=>{const l=ld(id);return l.ps&&l.ps[k]!=null?l.ps[k]:l.kg};
-const volOf=e=>{if(e.min)return 0;let v=0;for(let k=0;k<e.done;k++)v+=((e.ps&&e.ps[k]!=null?e.ps[k]:e.kg)||0)*(e.rp&&e.rp[k]!=null?e.rp[k]:e.r);return v};
+const volOf=e=>{if(e.min)return 0;let v=0;for(let k=0;k<e.done;k++)v+=realKg(e.id,e.ps&&e.ps[k]!=null?e.ps[k]:e.kg,e.d)*(e.rp&&e.rp[k]!=null?e.rp[k]:e.r);return v};
+const recalc=()=>S.sessions.forEach(s=>{if(s.ex&&s.ex.length)s.vol=s.ex.reduce((a,e)=>a+volOf(e),0)});
 const fullEx=e=>e.done>=e.s&&(!e.rp||e.rp.every(x=>x>=e.r));
 const rpTxt=e=>e.rp&&e.rp.some(x=>x!=e.r)?' · '+e.rp.join('·')+' rip':'';
 const maxSets=id=>Math.max(1,...Object.keys(W).flatMap(w=>effEx(w).filter(x=>x.id==id).map(x=>x.s||1)));
+if(!S.set.mig1){S.sessions.filter(x=>x.manual).sort((a,b)=>a.date<b.date?-1:1).forEach(fixManual);S.set.mig1=1}
+recalc();save();
 const nm=it=>it.n||EX[it.id].n;
 const noteOf=it=>S.notes[it.id]!=null?S.notes[it.id]:(it.note||'');
 const ns=it=>it.min?1:it.s;
@@ -625,6 +634,11 @@ save();close();render();toast(perm?'Scheda aggiornata':'Cambiato solo per oggi')
 $('#sra').onclick=()=>apply(1);$('#sro').onclick=()=>apply(0)}
 
 let lastPh='',lastCur=-1;
+function lastTxt(it){if(it.min)return'';const w=A().w,has=s=>s.ex.some(e=>e.id==it.id&&!e.min&&e.done>0&&e.kg!=null),L=S.sessions.filter(has).sort((a,b)=>b.start-a.start);
+const s=L.find(x=>!x.manual&&x.w==w)||L.find(x=>!x.manual)||L[0];if(!s)return'';const e=s.ex.find(e=>e.id==it.id&&!e.min&&e.done>0);
+const p=e.ps&&e.ps.length?e.ps.slice(0,e.done):null,kg=(p&&p.some(v=>v!=p[0])?p.map(fk).join('·'):fk(p?p[0]:e.kg))+' kg'+(e.d?' '+esc(e.d):'');
+const [,m,g]=s.date.split('-').map(Number),r=Array.from({length:e.done},(_,k)=>e.rp&&e.rp[k]!=null?e.rp[k]:e.r).join('·');
+return`<div class="lt">Ultima volta (${g} ${MA[m-1]}): <b class="n">${s.manual?kg:r+' a '+kg}</b></div>`}
 function rAct(){
 const a=A();a.wu=a.wu||{};a.ov=a.ov||{};a.st=a.st||{};const L=its(),it=L[a.cur],w=W[a.w],ph=phase(),d=dn(a.cur),n=ns(it),tot=L.reduce((x,q)=>x+ns(q),0),dt=doneTot();
 const fx=lastCur!==-1&&lastCur!==a.cur?' fx':'';
@@ -653,7 +667,7 @@ root.innerHTML=`<div class="tb"><span class="tbl"><button class="ib" id="mini-b"
 <div class="pg"><i style="width:${dt/tot*100}%"></i></div>
 <div class="mn${fx}"><div class="lb">Esercizio ${a.cur+1} di ${L.length}</div><h2>${esc(nm(it))}</h2>
 <div class="chips">${it.min?`<span class="chip">${esc(it.note||'')}</span>`:`<button class="chip e n" id="sr">${it.s} × ${it.r} ${IC.pen}</button><button class="chip e" id="kg">${ld(it.id).ps?`<span style="opacity:.6;font-weight:600">Serie ${Math.min(d+1,n)} ·</span> ${fk(setKg(it.id,Math.min(d,n-1)))} kg`:kgl(it.id)} ${IC.pen}</button>`}</div>
-${nd?`<button class="nud" id="nud">${IC.upa}3 volte a ${fk(ld(it.id).kg)} kg: aumenta il carico</button>`:''}${it.min?'':`<button class="note${noteOf(it)?'':' em'}" id="nt">${IC.pen}<span>${noteOf(it)?esc(noteOf(it)):'Aggiungi nota'}</span></button>`}</div>
+${lastTxt(it)}${nd?`<button class="nud" id="nud">${IC.upa}3 volte a ${fk(ld(it.id).kg)} kg: aumenta il carico</button>`:''}${it.min?'':`<button class="note${noteOf(it)?'':' em'}" id="nt">${IC.pen}<span>${noteOf(it)?esc(noteOf(it)):'Aggiungi nota'}</span></button>`}</div>
 <div class="sr${fx}">${srs}${a.log.length?`<button class="undo" id="undo">${IC.undo}Annulla</button>`:''}</div>
 <div class="ac">${ac}</div>${rpa}
 <div class="ls">${ex}</div>`;
@@ -699,7 +713,7 @@ setInterval(tick,250);
 
 function editKg(id,n){
 n=n||maxSets(id);const l=ld(id),prev=S.sessions.filter(s=>s.ex.some(e=>e.id==id&&e.kg!=null)).sort((a,b)=>b.start-a.start)[0];
-const pk=prev&&prev.ex.find(e=>e.id==id).kg,nd=nudge(id);let ps=!!(l.ps&&l.ps.length);
+const pk=prev&&prev.ex.find(e=>e.id==id).kg,nd=nudge(id);let ps=!!(l.ps&&l.ps.length);const k0=kindOf(id,l.d);let km=k0.m;
 const rows=Array.from({length:n},(_,k)=>{const v=l.ps&&l.ps[k]!=null?l.ps[k]:(l.ps&&l.ps.length?l.ps[l.ps.length-1]:l.kg);return`<div class="psr"><span>Serie ${k+1}</span><input class="n psi" data-k="${k}" inputmode="decimal" value="${v==null?'':fk(v)}" placeholder="0"><b>kg</b></div>`}).join('');
 sheet(`<h3>${esc(EX[id].n)}</h3><div class="sub">Il carico vale per tutte le schede dove c'è questo esercizio.</div>
 <div class="set" style="margin-bottom:12px"><div class="row"><span>Carico diverso per serie</span><button class="tg${ps?' on':''}" id="psw" aria-label="Carico diverso per serie"></button></div></div>
@@ -707,17 +721,27 @@ sheet(`<h3>${esc(EX[id].n)}</h3><div class="sub">Il carico vale per tutte le sch
 <div class="steps">${['-2,5','-1','+1','+2,5'].map(s=>`<button data-st="${s.replace(',','.')}" class="n">${s}</button>`).join('')}</div></div>
 <div id="many">${rows}</div>
 ${nd?`<div class="prev a">Ultimi 3 allenamenti completi a ${fk(l.kg)} kg: sali di carico</div>`:pk!=null?`<div class="prev">Ultima volta: ${fk(pk)} kg</div>`:''}
-<div class="fl">Dettaglio (es. a lato, a braccio)</div><input id="kd" value="${esc(l.d||'')}" maxlength="40">
+<div class="fl">Il peso che scrivi è</div><div class="seg" id="kms" style="margin-bottom:10px">${[['tot','Totale'],['lato','A lato'],['br','A braccio']].map(([m,t])=>`<button data-km="${m}">${t}</button>`).join('')}</div>
+<div class="psr" id="kbr"><span>Peso del bilanciere</span><input class="n" id="kb" inputmode="decimal" value="${k0.bar?fk(k0.bar):''}" placeholder="0"><b>kg</b></div>
+<div class="ktot" id="ktot"></div>
+<div class="fl">Altro dettaglio (facoltativo)</div><input id="kd" value="${esc(restD(l.d))}" maxlength="40" placeholder="Es. + 1,3">
 <div style="height:16px"></div><button class="btn p" id="ks">Salva</button>`);
 const kv=$('#kv'),sw=()=>{$('#one').style.display=ps?'none':'';$('#many').style.display=ps?'':'none';$('#psw').classList.toggle('on',ps)};sw();
 $('#psw').onclick=()=>{ps=!ps;if(ps){const v=kv.value;document.querySelectorAll('.psi').forEach(i=>{if(!i.value)i.value=v})}sw()};
 document.querySelectorAll('.psi').forEach(i=>i.addEventListener('change',()=>{const k=+i.dataset.k;document.querySelectorAll('.psi').forEach(j=>{if(+j.dataset.k>k&&!j.dataset.touched)j.value=i.value});i.dataset.touched=1}));
-document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=parseFloat((kv.value||'0').replace(',','.'))||0;kv.value=fk(Math.max(0,Math.round((v+parseFloat(b.dataset.st))*100)/100))});
-$('#ks').onclick=()=>{const d=$('#kd').value.trim();
+const num=t=>{const v=parseFloat(String(t).trim().replace(',','.'));return isNaN(v)?null:v};
+const upK=()=>{document.querySelectorAll('[data-km]').forEach(b=>b.classList.toggle('on',b.dataset.km==km));$('#kbr').style.display=km=='lato'?'':'none';
+const vs=ps?[...document.querySelectorAll('.psi')].map(i=>num(i.value)).filter(v=>v!=null):[num(kv.value)].filter(v=>v!=null),d=$('#kd').value,t=vs.map(v=>realKg(id,v,d,{m:km,bar:num($('#kb').value)||0}));
+const a=t.length?Math.min(...t):0,z=t.length?Math.max(...t):0;$('#ktot').innerHTML=t.length?`Ogni ripetizione conta <b class="n">${a==z?fk(z):fk(a)+'–'+fk(z)} kg</b>. Lo stesso calcolo vale per gli allenamenti già fatti, con i carichi di allora`:''};
+document.querySelectorAll('[data-km]').forEach(b=>b.onclick=()=>{km=b.dataset.km;upK()});
+['kv','kb','kd'].forEach(i=>$('#'+i).addEventListener('input',upK));$('#many').addEventListener('input',upK);$('#many').addEventListener('change',upK);$('#psw').addEventListener('click',upK);upK();
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{setTimeout(upK);const v=parseFloat((kv.value||'0').replace(',','.'))||0;kv.value=fk(Math.max(0,Math.round((v+parseFloat(b.dataset.st))*100)/100))});
+$('#ks').onclick=()=>{const d=[KL[km],restD($('#kd').value)].filter(Boolean).join(' · ');
 if(ps){let last=null;const arr=[...document.querySelectorAll('.psi')].map(i=>{const t=i.value.trim().replace(',','.');const v=t===''?last:parseFloat(t);last=isNaN(v)?last:v;return last});
 const old=l.ps||[];const full=arr.concat(old.slice(arr.length));if(full.every(v=>v==null)){toast('Inserisci almeno un carico');return}
 S.loads[id]={kg:Math.max(...full.filter(v=>v!=null)),d,ps:full.map(v=>v==null?0:v)}}
 else{const t=kv.value.trim().replace(',','.');const v=t===''?null:parseFloat(t);S.loads[id]={kg:isNaN(v)?null:v,d}}
+S.kind[id]={m:km,bar:km=='lato'?num($('#kb').value)||0:0};recalc();
 save();close();render();toast('Carico aggiornato')};
 }
 function editNote(it){
@@ -767,7 +791,7 @@ sheet(`<h3>Impostazioni</h3><div class="sub">I dati restano su questo telefono.<
 $('#snd').onclick=e=>{S.set.sound=!S.set.sound;save();e.currentTarget.classList.toggle('on',S.set.sound);if(S.set.sound){unlockAudio();beep()}};
 $('#ex').onclick=exportB;
 $('#im').onclick=()=>$('#fi').click();
-$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw 0;S.loads=d.loads||{};S.sessions=d.sessions;if(Array.isArray(d.weights))S.weights=d.weights;if(d.wgoal!=null)S.wgoal=d.wgoal;if(d.notes)S.notes=d.notes;if(d.cfg)S.cfg=d.cfg;if(d.pace)S.pace=d.pace;if(Array.isArray(d.acts))S.acts=d.acts;S.set=Object.assign(S.set,d.set||{});save();close();render();toast('Backup importato')}catch(x){toast('File non valido')}};r.readAsText(f)};
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw 0;S.loads=d.loads||{};S.sessions=d.sessions;if(Array.isArray(d.weights))S.weights=d.weights;if(d.wgoal!=null)S.wgoal=d.wgoal;if(d.notes)S.notes=d.notes;if(d.cfg)S.cfg=d.cfg;if(d.pace)S.pace=d.pace;S.kind=d.kind||{};if(Array.isArray(d.acts))S.acts=d.acts;S.set=Object.assign(S.set,d.set||{});recalc();save();close();render();toast('Backup importato')}catch(x){toast('File non valido')}};r.readAsText(f)};
 $('#rs').onclick=()=>{sheet(`<h3>Cancellare tutto?</h3><div class="sub">Allenamenti, carichi, pesate e statistiche verranno eliminati. Fai prima un backup.</div><button class="btn d" id="y">Cancella tutto</button><button class="btn" id="n">Annulla</button>`);$('#y').onclick=()=>{S={loads:{},sessions:[],weights:[],acts:[],notes:{},cfg:{},pace:{},wgoal:69.9,set:{sound:false,hint:1,warm:true,since:Date.now()},act:null};save();close();render();toast('Dati cancellati')};$('#n').onclick=close};
 }
 async function shareFile(blob,name,fallback){
@@ -776,7 +800,7 @@ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.downl
 return fallback?fallback():false}
 async function exportB(){
 S.set.lastBk=Date.now();S.set.bkSnooze=0;save();
-const data=JSON.stringify({v:2,app:'IRON',at:new Date().toISOString(),loads:S.loads,sessions:S.sessions,weights:S.weights,wgoal:S.wgoal,notes:S.notes,cfg:S.cfg,pace:S.pace,acts:S.acts,set:S.set});
+const data=JSON.stringify({v:2,app:'IRON',at:new Date().toISOString(),loads:S.loads,sessions:S.sessions,weights:S.weights,wgoal:S.wgoal,notes:S.notes,cfg:S.cfg,pace:S.pace,acts:S.acts,kind:S.kind,set:S.set});
 await shareFile(new Blob([data],{type:'application/json'}),'IRON-backup-'+dstr(Date.now())+'.json',async()=>{try{await navigator.clipboard.writeText(data);toast('Backup copiato negli appunti')}catch(e){toast('Esportazione non riuscita')}});
 }
 
