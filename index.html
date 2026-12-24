@@ -157,7 +157,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .pm button{width:52px;height:52px;border-radius:16px;background:var(--s1);font-size:26px;font-weight:700}
 .pm b{font-size:40px;font-weight:800}
 .xsw{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-4px 2px 14px;color:var(--mu);font-size:13px;font-weight:600}
-.tg.sm{transform:scale(.78);transform-origin:right center;margin:-4px 0}
+.tg.sm{position:relative}.tg.sm::before{content:'';position:absolute;inset:-14px -10px -14px -210px}.tg.sm{transform:scale(.78);transform-origin:right center;margin:-4px 0}
 .xall{margin-bottom:22px;animation:inU .35s cubic-bezier(.2,.8,.3,1)}
 .xt{display:flex;align-items:center;gap:14px;margin-bottom:14px}.xt>b{font-size:44px;font-weight:800;line-height:1}.xt>span{color:var(--mu);font-size:14px;font-weight:600;line-height:1.35}.xt>span span{color:var(--ink)}
 .xr{display:grid;grid-template-columns:24px 92px 1fr 30px;align-items:center;gap:10px;padding:6px 0}.xi{color:var(--k);width:22px;height:22px}.xi svg{width:22px;height:22px}.xn{font-size:14px;font-weight:600}.xb{height:8px;border-radius:4px;background:var(--s1);overflow:hidden}.xb i{display:block;height:100%;border-radius:4px;background:var(--k)}.xr b{text-align:right;font-size:15px}.xr.gy .xb i{background:linear-gradient(90deg,#C6F432,#38D4FF,#FF8A3D)}
@@ -1194,7 +1194,7 @@ const months=Array.from({length:12},(_,m)=>{const off=(new Date(y,m,1).getDay()+
 for(let g=1;g<=days;g++){const k=y+'-'+pad(m+1)+'-'+pad(g),e=by[k];c+=`<i class="${k==td?'td':''}${k>td?' fu':''}" ${e?`style="background:${dayCol(e)}"`:''}></i>`}
 return`<button class="ym${y==cm.y&&m==cm.m?' cur':''}" data-ym="${m}"><span class="yh"><b>${MES[m].slice(0,3)}</b><em class="n">${pm[m]||''}</em></span><div class="yg">${c}</div></button>`}).join('');
 return`<div class="mh"><button class="ib" id="py" aria-label="Anno precedente">${IC.l}</button><b>${y}</b><button class="ib" id="ny" aria-label="Anno successivo">${IC.r}</button></div>
-<div class="ys ${cdir}"><div><b class="n">${act.length}</b><span>giorni attivi</span></div><div><b class="n">${best}</b><span>settimane di fila</span></div><div><b>${bm?MES[bi].slice(0,1).toUpperCase()+MES[bi].slice(1,3):'—'}</b><span>mese migliore</span></div></div>
+<div class="ys ${cdir}"><div><b class="n">${act.length}</b><span>giorni attivi</span></div><div><b class="n">${best}</b><span>settiman${best==1?'a':'e'} di fila</span></div><div><b>${bm?MES[bi].slice(0,1).toUpperCase()+MES[bi].slice(1,3):'—'}</b><span>mese migliore</span></div></div>
 <div class="yy ${cdir}">${months}</div>
 <div class="yl">${ALLW().filter(w=>!W[w].arc||by_has(w,y)).map(w=>`<span><i style="background:${W[w].c}"></i>${w} · ${W[w].name}</span>`).join('')}${SP.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')}</div>`}
 function bindYear(){
@@ -1210,8 +1210,10 @@ function streak(){const c={};S.sessions.forEach(s=>{const k=wkey(pdate(s.date).g
 function spark(p){if(p.length<2)return'';const v=p.map(x=>x.kg),mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1;return`<svg viewBox="0 0 64 28" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${p.map((x,i)=>(i/(p.length-1)*60+2).toFixed(1)+','+(24-(x.kg-mn)/r*20).toFixed(1)).join(' ')}"/></svg>`}
 let allSt=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&allSt){allSt=false;if(tab=='stats'&&(!S.act||mini))rStats()}});
+/* giorni su cui fare la media: il periodo scelto, ma mai prima del primo allenamento registrato e mai meno di una settimana */
+function spanD(L){const f=L.reduce((a,x)=>x.date<a?x.date:a,'9999'),d=f=='9999'?7:Math.max(7,Math.round((pdate(dstr(Date.now()))-pdate(f))/864e5)+1);return per?Math.min(per,d):d}
 function allBlock(cut){const now=Date.now(),as=S.acts.filter(a=>a.date>cut),gs=S.sessions.filter(s=>s.date>cut),tot=as.length+gs.length;
-const ds=gs.map(s=>s.date).concat(as.map(a=>a.date)).sort(),days=per||Math.max(7,ds.length?(now-pdate(ds[0]).getTime())/864e5+1:7);
+const ds=gs.map(s=>s.date).concat(as.map(a=>a.date)).sort(),days=spanD(S.sessions.concat(S.acts));
 const rows=[{n:'Palestra',c:'#C6F432',i:GI.A,v:gs.length,gym:1}].concat(SP.map(x=>({n:x.n,c:x.c,i:spIc(x.k),v:as.filter(a=>a.k==x.k).length}))).filter(r=>r.v).sort((a,b)=>b.v-a.v),mx=rows.length?rows[0].v:1;
 return`<div class="card xall"><div class="xt"><b class="n" data-c="${tot}">0</b><span>allenament${tot==1?'o':'i'} in tutto<br><span class="n">${(tot/(days/7)).toFixed(1).replace('.',',')}</span> a settimana</span></div>
 ${rows.length?rows.map(r=>`<div class="xr${r.gym?' gy':''}" style="--k:${r.c}"><span class="xi">${r.i}</span><span class="xn">${r.n}</span><span class="xb"><i style="width:${r.v/mx*100}%"></i></span><b class="n">${r.v}</b></div>`).join(''):'<div class="xn" style="color:var(--mu)">Niente nel periodo</div>'}</div>`}
@@ -1274,7 +1276,7 @@ const ss=S.sessions.filter(s=>s.date>cut).sort((a,b)=>a.start-b.start);
 const head=`<div class="hd"><div><h1>Statistiche</h1><p>Frequenza, schede e carichi</p></div></div><div class="seg">${PER.map(([d,l])=>`<button data-p="${d}" class="${d==per?'on':''}">${l}</button>`).join('')}</div>
 <div class="xsw"><span>Includi sport ed extra</span><button class="tg sm${allSt?' on':''}" id="xsw" aria-label="Includi sport ed extra"></button></div>${allSt?allBlock(cut):''}`;
 if(!ss.length){page(`<div class="view">${head}<div class="empty"><b>Nessun allenamento nel periodo</b>Completa un allenamento e qui vedrai frequenza, schede preferite e progressi sui carichi.</div>${pullHtml()}${recHtml()}</div>`);bindP();bindPull();bindGo();if(allSt)countUp($('#app'));return}
-const days=per||Math.max(7,(now-pdate(ss[0].date).getTime())/864e5+1);
+const days=spanD(S.sessions);
 const avg=ss.length/(days/7);
 const cnt={};ORD().forEach(w=>cnt[w]=0);ss.forEach(s=>cnt[s.w]=(cnt[s.w]||0)+1);
 const wdc=[0,0,0,0,0,0,0];ss.forEach(s=>wdc[(pdate(s.date).getDay()+6)%7]++);
@@ -1287,7 +1289,7 @@ const pl=Object.entries(prog).map(([id,p])=>{const f=p[0].kg,l=p[p.length-1].kg,
 const GL=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'],GF=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
 page(`<div class="view">${head}
 <div class="hero"><div class="big n" data-c="${ss.length}">0</div><div class="l">allenament${ss.length==1?'o':'i'} in palestra</div>
-<div class="r"><div><b class="n" data-c="${avg}" data-dec="1">0</b><span>a settimana</span></div><div><b class="n" data-c="${streak()}">0</b><span>settimane di fila da 3+</span></div><div><b class="n">${avgD?dur(avgD):'—'}</b><span>durata media</span></div></div></div>
+<div class="r"><div><b class="n" data-c="${avg}" data-dec="1">0</b><span>a settimana</span></div><div><b class="n" data-c="${streak()}">0</b><span>settiman${streak()==1?'a':'e'} di fila da 3+</span></div><div><b class="n">${avgD?dur(avgD):'—'}</b><span>durata media</span></div></div></div>
 <div class="kp"><button class="kpb" id="kgc"><b class="n" data-c="${Math.round(vol)}">0</b><span>kg sollevati ›</span></button><div><b class="n" data-c="${sets}">0</b><span>serie totali</span></div></div>
 <div class="sec">Schede: la più fatta è ${W[fav].name}</div>
 <div class="card"><div class="split">${ALLW().filter(w=>cnt[w]).map(w=>`<div style="--k:${W[w].c};flex:${cnt[w]}">${cnt[w]/ss.length<.1?'':Math.round(cnt[w]/ss.length*100)+'%'}</div>`).join('')}</div>
