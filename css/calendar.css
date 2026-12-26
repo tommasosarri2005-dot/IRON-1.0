@@ -1,0 +1,344 @@
+/* Calendario: mese e anno */
+
+.day-cell .glyph.is-small {
+  color: inherit;
+}
+.day-cell small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 16px;
+}
+.day-cell .glyph.is-small svg {
+  width: 16px;
+  height: 16px;
+}
+.day-cell small .glyph + .glyph svg {
+  width: 14px;
+  height: 14px;
+}
+.add-grid button {
+  overflow: hidden;
+  line-height: 1.15;
+  font-size: 15px;
+  padding: 4px 8px;
+}
+
+.period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.period-nav b {
+  font-size: 20px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+.weekday-header,
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.month-grid.slide-from-right {
+  animation: slide-from-right 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.month-grid.slide-from-left {
+  animation: slide-from-left 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.weekday-header span {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding-bottom: 4px;
+}
+.day-cell {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  position: relative;
+  transition: box-shadow 0.2s;
+}
+.day-cell.is-blank {
+  background: none;
+}
+.day-cell.is-today {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.day-cell.is-selected {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.day-cell.has-activity {
+  background: var(--tint);
+  color: var(--on-tint);
+  font-weight: 800;
+}
+.day-cell.has-activity small {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+.day-cell.is-future {
+  color: var(--line);
+}
+.day-details {
+  margin-top: 18px;
+}
+.day-details.fade-in {
+  animation: rise-in 0.25s;
+}
+.session-card {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.session-card .session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.session-card .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 17px;
+}
+.session-card .tag i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+.session-card .session-meta {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.session-card .session-meta b {
+  color: var(--text);
+  font-weight: 700;
+}
+.session-card details {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.session-card summary {
+  cursor: pointer;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.session-card .session-exercise {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+.session-card .session-exercise b {
+  color: var(--text);
+  font-weight: 600;
+}
+.session-card .session-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.session-card .session-actions button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  font-weight: 700;
+  font-size: 15px;
+}
+.session-card .session-actions .delete-button {
+  color: var(--danger);
+  flex: none;
+  padding: 0 16px;
+}
+.session-card .session-actions .share-button {
+  color: var(--accent);
+}
+.add-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.add-grid button {
+  min-height: 52px;
+  border-radius: 16px;
+  background: var(--surface);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.add-grid.is-sports {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.add-grid.is-sports button {
+  grid-column: span 3;
+  min-height: 62px;
+  font-size: 12.5px;
+  gap: 4px;
+  flex-direction: column;
+  white-space: nowrap;
+}
+.add-grid.is-sports button:nth-child(n + 5) {
+  grid-column: span 4;
+}
+.add-grid button .glyph svg {
+  width: 20px;
+  height: 20px;
+}
+.session-card .tag .glyph svg {
+  width: 22px;
+  height: 22px;
+}
+.day-cell.has-activity.is-sport-only {
+  color: var(--on-tint);
+}
+.session-card .session-actions button:not(.delete-button):not(.share-button) {
+  color: var(--text);
+}
+.calendar-body .month-grid.zoom-in,
+.calendar-body .year-grid.zoom-in {
+  animation: zoom-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.calendar-body .year-grid.zoom-out,
+.calendar-body .year-stats.zoom-out {
+  animation: zoom-out 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes zoom-out {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.year-grid.slide-from-right,
+.year-stats.slide-from-right {
+  animation: slide-from-right 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.year-grid.slide-from-left,
+.year-stats.slide-from-left {
+  animation: slide-from-left 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.year-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.year-stats div {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.year-stats b {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--accent);
+}
+.year-stats span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.year-month {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 10px 9px 9px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  transition: transform 0.12s;
+}
+.year-month:active {
+  transform: scale(0.97);
+}
+.year-month.is-current {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.year-month b {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+.year-month .year-month-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.year-month em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.year-month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2.5px;
+  margin-top: 7px;
+}
+.year-month-days i {
+  aspect-ratio: 1;
+  border-radius: 2.5px;
+  background: #202027;
+}
+.year-month-days i.is-blank {
+  background: none;
+}
+.year-month-days i.is-future {
+  opacity: 0.35;
+}
+.year-month-days i.is-today {
+  box-shadow: 0 0 0 1.5px var(--text);
+}
+.year-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.year-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.year-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}

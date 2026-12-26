@@ -1,17 +1,121 @@
-const C='iron-v32';
-const F=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./barlow-800.woff2','./barlow-700.woff2'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-// Pagina: prova la rete per 2,5 secondi (così gli aggiornamenti arrivano subito), altrimenti apre la copia salvata.
-// Altri file: copia salvata subito, aggiornata in background.
-self.addEventListener('fetch',e=>{
-  const r=e.request;if(r.method!=='GET')return;
-  const page=r.mode==='navigate'||r.destination==='document';
-  e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true}).then(hit=>{
-    const net=fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok)c.put(r,res.clone());return res});
-    if(!page)return hit||net.catch(()=>c.match('./index.html'));
-    const fb=()=>Promise.resolve(hit||c.match('./index.html')).then(x=>x||Response.error());
-    return new Promise(ok=>{let done=0;const t=setTimeout(()=>{if(!done){done=1;fb().then(ok)}},2500);
-      net.then(res=>{if(!done){done=1;clearTimeout(t);if(res.ok)ok(res);else fb().then(x=>ok(x.type==='error'?res:x))}}).catch(()=>{if(!done){done=1;clearTimeout(t);fb().then(ok)}})});
-  })));
+/**
+ * Service worker: fa funzionare l'app senza rete e la tiene aggiornata.
+ *
+ * Ogni versione scarica tutti i suoi file in una cache propria e li usa solo quando ci sono tutti:
+ * così non si mescolano mai file di versioni diverse. Al momento del cambio la pagina si ricarica.
+ *
+ * A ogni pubblicazione va aumentato VERSION. Se si aggiunge un file va messo nell'elenco
+ * (lo controlla `npm test`).
+ */
+const VERSION = 33;
+const CACHE_NAME = `iron-v${VERSION}`;
+const PAGE = './index.html';
+
+const FILES = [
+  './index.html',
+  './manifest.webmanifest',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
+  './barlow-700.woff2',
+  './barlow-800.woff2',
+  './css/base.css',
+  './css/calendar.css',
+  './css/components.css',
+  './css/hangar.css',
+  './css/home.css',
+  './css/layout.css',
+  './css/plans.css',
+  './css/stats.css',
+  './css/summary.css',
+  './css/weight.css',
+  './css/workout.css',
+  './js/config.js',
+  './js/data/body-shapes.js',
+  './js/data/default-plans.js',
+  './js/data/exercises.js',
+  './js/data/icon-builders.js',
+  './js/data/icons.js',
+  './js/data/landmarks.js',
+  './js/data/plan-icons.js',
+  './js/data/sports.js',
+  './js/device/service-worker.js',
+  './js/device/share-file.js',
+  './js/device/sound.js',
+  './js/device/wake-lock.js',
+  './js/domain/backup.js',
+  './js/domain/exercises.js',
+  './js/domain/loads.js',
+  './js/domain/plans.js',
+  './js/domain/pull-ups.js',
+  './js/domain/sessions.js',
+  './js/domain/statistics.js',
+  './js/domain/weights.js',
+  './js/domain/workout.js',
+  './js/main.js',
+  './js/state.js',
+  './js/ui/confetti.js',
+  './js/ui/count-up.js',
+  './js/ui/dom.js',
+  './js/ui/exercise-labels.js',
+  './js/ui/form.js',
+  './js/ui/line-chart.js',
+  './js/ui/press-and-hold.js',
+  './js/ui/router.js',
+  './js/ui/sheet.js',
+  './js/ui/smooth-path.js',
+  './js/ui/sortable.js',
+  './js/ui/toast.js',
+  './js/ui/viewport.js',
+  './js/utils/dates.js',
+  './js/utils/numbers.js',
+  './js/utils/objects.js',
+  './js/utils/text.js',
+  './js/views/calendar.js',
+  './js/views/exercise-library.js',
+  './js/views/goals.js',
+  './js/views/hangar.js',
+  './js/views/home.js',
+  './js/views/load-editor.js',
+  './js/views/mini-bar.js',
+  './js/views/muscle-map.js',
+  './js/views/note-editor.js',
+  './js/views/plan-editor.js',
+  './js/views/plan-form.js',
+  './js/views/plan-item-editor.js',
+  './js/views/settings.js',
+  './js/views/share-image.js',
+  './js/views/start-workout.js',
+  './js/views/statistics.js',
+  './js/views/weight.js',
+  './js/views/workout-sheets.js',
+  './js/views/workout-summary.js',
+  './js/views/workout.js',
+];
+
+async function install() {
+  const cache = await caches.open(CACHE_NAME);
+  // "reload" salta la cache del browser: servono i file appena pubblicati.
+  await cache.addAll(FILES.map((url) => new Request(url, { cache: 'reload' })));
+  await self.skipWaiting();
+}
+
+async function activate() {
+  const names = await caches.keys();
+  await Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name)));
+  await self.clients.claim();
+}
+
+async function respond(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const isPage = request.mode === 'navigate';
+  const saved = await cache.match(isPage ? PAGE : request, { ignoreSearch: true });
+  return saved || fetch(request);
+}
+
+self.addEventListener('install', (event) => event.waitUntil(install()));
+self.addEventListener('activate', (event) => event.waitUntil(activate()));
+self.addEventListener('fetch', (event) => {
+  const isOwnFile = new URL(event.request.url).origin === self.location.origin;
+  if (event.request.method === 'GET' && isOwnFile) event.respondWith(respond(event.request));
 });
