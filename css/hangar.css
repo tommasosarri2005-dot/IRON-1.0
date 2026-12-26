@@ -1,0 +1,170 @@
+/* Hangar dei kg sollevati */
+
+#hangar-mode button {
+  font-size: 13px;
+}
+.hangar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.hangar-card {
+  background: var(--surface-raised);
+  border-radius: 18px;
+  padding: 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 118px;
+}
+.hangar-card .landmark-icon {
+  color: #4a4a54;
+  margin-bottom: 4px;
+}
+.hangar-card b {
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+.hangar-card span.numeric {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: auto;
+}
+.hangar-card.is-unlocked .landmark-icon {
+  color: var(--accent);
+}
+.hangar-card.is-unlocked b {
+  color: var(--text);
+}
+.landmark-detail {
+  text-align: center;
+  padding: 10px 0 4px;
+}
+.landmark-detail .landmark-icon {
+  justify-content: center;
+  color: var(--text-muted);
+}
+.landmark-detail.is-unlocked .landmark-icon {
+  color: var(--accent);
+}
+.landmark-detail .landmark-icon svg {
+  width: 92px;
+  height: 92px;
+}
+.landmark-detail .landmark-weight {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-top: 4px;
+}
+.landmark-fact {
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 12px 0 14px;
+  text-align: center;
+}
+.lifted-total {
+  background: var(--accent);
+  color: var(--on-tint);
+  border-radius: 22px;
+  padding: 18px;
+  margin-bottom: 12px;
+}
+.lifted-value {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+}
+.lifted-value small {
+  font-size: 22px;
+}
+.lifted-text {
+  font-size: 17px;
+  margin-top: 6px;
+}
+.next-landmark {
+  background: var(--surface-raised);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.landmark-line,
+.landmark-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.landmark-icon {
+  color: var(--accent);
+  flex: none;
+  display: flex;
+}
+.landmark-icon svg {
+  width: 30px;
+  height: 30px;
+}
+.landmark-text {
+  flex: 1;
+  min-width: 0;
+}
+.landmark-text b {
+  display: block;
+  font-size: 16px;
+}
+.landmark-text span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.landmark-kicker {
+  color: var(--accent) !important;
+  font-weight: 700;
+}
+.landmark-value {
+  font-size: 18px;
+  font-weight: 800;
+  flex: none;
+}
+.next-landmark .landmark-value {
+  font-size: 24px;
+}
+.landmark-bar {
+  height: 10px;
+  border-radius: 9px;
+  background: var(--background);
+  margin-top: 10px;
+  overflow: hidden;
+}
+.landmark-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  transition: width 0.8s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.landmark-bar.is-thin {
+  height: 6px;
+  margin-top: 6px;
+}
+.landmark-row {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.landmark-row .landmark-icon {
+  color: var(--text-muted);
+}
+.landmark-row.is-unlocked .landmark-icon,
+.landmark-row.is-unlocked .landmark-value {
+  color: var(--accent);
+}
+.landmark-row.is-next .landmark-icon {
+  color: var(--text);
+}
+.landmark-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 12px;
+}

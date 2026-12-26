@@ -1,0 +1,19 @@
+{
+  "name": "iron",
+  "version": "33.0.0",
+  "private": true,
+  "description": "Web app per l'allenamento in palestra, da aggiungere alla schermata Home dell'iPhone",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.js",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0",
+    "prettier": "^3.0.0"
+  }
+}
