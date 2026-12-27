@@ -1,0 +1,33 @@
+/* Animazione di apertura */
+
+#intro {
+  display: none;
+}
+html.is-opening:not(.is-entering),
+html.is-opening:not(.is-entering) body {
+  background: #c2ee32;
+}
+.is-opening #intro {
+  position: fixed;
+  inset: 0;
+  bottom: auto;
+  z-index: 100;
+  display: block;
+  height: var(--app-height, 100%);
+  background: #c2ee32 url(../intro/poster.jpg) center / cover;
+  transition: opacity 0.32s ease-out;
+}
+.is-opening.is-entering #intro {
+  opacity: 0;
+  pointer-events: none;
+}
+#intro video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+#intro video.is-visible {
+  opacity: 1;
+}

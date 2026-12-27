@@ -1,12 +1,16 @@
 /** Installa il service worker (sw.js), che fa funzionare l'app senza rete e la aggiorna. */
 
-/** @param {() => boolean} canReload falso quando ricaricare darebbe fastidio */
-export function registerServiceWorker(canReload) {
+/**
+ * @param {() => boolean} canReload falso quando ricaricare darebbe fastidio
+ * @param {Promise<void>} introEnd la versione nuova aspetta la fine dell'animazione di apertura
+ */
+export function registerServiceWorker(canReload, introEnd) {
   if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
   const wasInstalled = Boolean(navigator.serviceWorker.controller);
   let isReloading = false;
 
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
+  navigator.serviceWorker.addEventListener('controllerchange', async () => {
+    await introEnd;
     if (!wasInstalled || isReloading || !canReload()) return;
     isReloading = true;
     location.reload();

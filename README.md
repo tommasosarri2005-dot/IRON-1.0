@@ -33,6 +33,7 @@ JavaScript hanno bisogno di un server, anche locale.
 | `js/device/` | Funzioni del telefono: suono, schermo acceso, condivisione             |
 | `js/views/`  | Le schermate: HTML e reazione ai tocchi                                |
 | `css/`       | Uno stile per ogni area dell'app                                       |
+| `intro/`     | Il video dell'animazione di apertura e la sua prima immagine            |
 | `tests/`     | Test delle regole e controlli sui file                                 |
 | `sw.js`      | Service worker: uso senza rete e aggiornamenti                         |
 
@@ -48,3 +49,9 @@ poi `save()` scrive i dati e `render()` ridisegna la schermata.
 - **Testo scritto dall'utente** dentro l'HTML: sempre con `escapeHtml`.
 - **Per pubblicare:** aumentare `VERSION` in `sw.js` e `APP_VERSION` e `APP_DATE` in `js/config.js`, altrimenti i telefoni restano alla versione
   vecchia, e aggiungere all'elenco eventuali file nuovi (`npm test` controlla che ci siano tutti).
+
+## Crediti
+
+La persona nell'animazione di apertura è fatta con [MakeHuman / MPFB](https://static.makehumancommunity.org/) e Blender.
+Le scarpe sono «Running Shoes 01» di punkduck, licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
+qui animate e illuminate; gli altri elementi sono CC0.

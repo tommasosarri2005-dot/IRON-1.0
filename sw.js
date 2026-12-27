@@ -7,7 +7,7 @@
  * A ogni pubblicazione va aumentato VERSION, qui e in js/config.js. Se si aggiunge un file va messo nell'elenco
  * (lo controlla `npm test`).
  */
-const VERSION = 34;
+const VERSION = 35;
 const CACHE_NAME = `iron-v${VERSION}`;
 const PAGE = './index.html';
 
@@ -19,11 +19,14 @@ const FILES = [
   './icon-512.png',
   './barlow-700.woff2',
   './barlow-800.woff2',
+  './intro/intro.mp4',
+  './intro/poster.jpg',
   './css/base.css',
   './css/calendar.css',
   './css/components.css',
   './css/hangar.css',
   './css/home.css',
+  './css/intro.css',
   './css/layout.css',
   './css/plans.css',
   './css/stats.css',
@@ -53,12 +56,14 @@ const FILES = [
   './js/domain/weights.js',
   './js/domain/workout.js',
   './js/main.js',
+  './js/opening-check.js',
   './js/state.js',
   './js/ui/confetti.js',
   './js/ui/count-up.js',
   './js/ui/dom.js',
   './js/ui/exercise-labels.js',
   './js/ui/form.js',
+  './js/ui/intro.js',
   './js/ui/line-chart.js',
   './js/ui/press-and-hold.js',
   './js/ui/router.js',

@@ -13,6 +13,8 @@
     <link rel="apple-touch-icon" href="icon-180.png">
     <link rel="icon" href="icon-192.png">
     <link rel="manifest" href="manifest.webmanifest">
+    <script src="js/opening-check.js"></script>
+    <link rel="preload" as="image" href="intro/poster.jpg">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
@@ -24,9 +26,11 @@
     <link rel="stylesheet" href="css/stats.css">
     <link rel="stylesheet" href="css/hangar.css">
     <link rel="stylesheet" href="css/weight.css">
+    <link rel="stylesheet" href="css/intro.css">
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
+    <div id="intro" aria-hidden="true"></div>
     <div id="app"></div>
     <div class="tabs" id="tabs">
       <i class="tab-pill"></i>

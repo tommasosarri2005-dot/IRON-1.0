@@ -3,6 +3,7 @@ import { registerServiceWorker } from './device/service-worker.js';
 import { renewScreenLock, keepScreenOn } from './device/wake-lock.js';
 import { prepareData } from './domain/backup.js';
 import { onSaveError, state } from './state.js';
+import { playIntro } from './ui/intro.js';
 import { isWorkoutOnScreen, registerViews, render } from './ui/router.js';
 import { isSheetOpen } from './ui/sheet.js';
 import { toast } from './ui/toast.js';
@@ -50,6 +51,7 @@ function protectStorage() {
 }
 
 watchViewport();
+const introEnd = playIntro();
 onSaveError(() => setTimeout(() => toast('Memoria piena: esporta un backup'), 50));
 prepareData();
 protectStorage();
@@ -67,4 +69,4 @@ render();
 startClock();
 watchDayChange();
 watchScreenLock();
-registerServiceWorker(() => !state.act && !isSheetOpen());
+registerServiceWorker(() => !state.act && !isSheetOpen(), introEnd);
