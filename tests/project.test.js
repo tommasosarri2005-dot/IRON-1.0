@@ -20,6 +20,12 @@ test('il service worker non elenca file che non esistono: l’installazione fall
   );
 });
 
+test('il numero di versione mostrato è quello pubblicato', () => {
+  const [, published] = read('sw.js').match(/const VERSION = (\d+);/);
+  const [, shown] = read('js/config.js').match(/APP_VERSION = (\d+);/);
+  assert.equal(shown, published);
+});
+
 test('ogni foglio di stile è collegato alla pagina', () => {
   const page = read('index.html');
   assert.deepEqual(

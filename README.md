@@ -46,5 +46,5 @@ poi `save()` scrive i dati e `render()` ridisegna la schermata.
 - **Il formato dei dati non si cambia alla leggera.** Sui telefoni ci sono anni di allenamenti:
   i campi e i loro nomi corti sono spiegati in [docs/dati.md](docs/dati.md).
 - **Testo scritto dall'utente** dentro l'HTML: sempre con `escapeHtml`.
-- **Per pubblicare:** aumentare `VERSION` in `sw.js`, altrimenti i telefoni restano alla versione
+- **Per pubblicare:** aumentare `VERSION` in `sw.js` e `APP_VERSION` e `APP_DATE` in `js/config.js`, altrimenti i telefoni restano alla versione
   vecchia, e aggiungere all'elenco eventuali file nuovi (`npm test` controlla che ci siano tutti).

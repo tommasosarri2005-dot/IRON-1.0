@@ -4,10 +4,10 @@
  * Ogni versione scarica tutti i suoi file in una cache propria e li usa solo quando ci sono tutti:
  * così non si mescolano mai file di versioni diverse. Al momento del cambio la pagina si ricarica.
  *
- * A ogni pubblicazione va aumentato VERSION. Se si aggiunge un file va messo nell'elenco
+ * A ogni pubblicazione va aumentato VERSION, qui e in js/config.js. Se si aggiunge un file va messo nell'elenco
  * (lo controlla `npm test`).
  */
-const VERSION = 33;
+const VERSION = 34;
 const CACHE_NAME = `iron-v${VERSION}`;
 const PAGE = './index.html';
 

@@ -1,3 +1,4 @@
+import { APP_DATE, APP_VERSION } from '../config.js';
 import { beep, unlockAudio } from '../device/sound.js';
 import { CANCELLED, SHARED, shareFile } from '../device/share-file.js';
 import { letScreenSleep } from '../device/wake-lock.js';
@@ -8,7 +9,7 @@ import { switchRowHtml } from '../ui/form.js';
 import { render, resetTab } from '../ui/router.js';
 import { askSheet, closeSheet, openSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
-import { today } from '../utils/dates.js';
+import { fullDate, today } from '../utils/dates.js';
 
 export function openSettings() {
   openSheet(`
@@ -20,7 +21,8 @@ export function openSettings() {
     <button class="button" id="backup-import">Importa backup</button>
     <input type="file" id="backup-file" accept=".json,application/json" hidden>
     <div class="section-title">Zona pericolosa</div>
-    <button class="button is-danger" id="erase-all">Cancella tutti i dati</button>`);
+    <button class="button is-danger" id="erase-all">Cancella tutti i dati</button>
+    <div class="app-version">IRON versione <b class="numeric">${APP_VERSION}</b> · ${fullDate(APP_DATE)}</div>`);
 
   onClick('#sound-switch', toggleSound);
   onClick('#backup-export', exportBackup);

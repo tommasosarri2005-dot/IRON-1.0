@@ -557,3 +557,10 @@
 .switch.is-active::after {
   left: 23px;
 }
+
+.app-version {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}

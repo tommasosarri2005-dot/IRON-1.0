@@ -20,17 +20,60 @@ export function makeSortable(list, onSort) {
 
   $$('.drag-handle', list).forEach((handle) => {
     const row = handle.closest('.sortable-row');
-    // Senza questo iOS scorre la pagina mentre si trascina.
-    handle.addEventListener(
-      'touchmove',
-      (event) => {
-        if (event.cancelable) event.preventDefault();
-      },
-      { passive: false },
-    );
     handle.onkeydown = (event) => moveWithKeyboard(event, { handle, row, getRows, notify });
-    handle.onpointerdown = (event) => startDrag(event, { list, handle, row, getRows, notify });
+    bindMouse(handle, (startY) => startDrag(startY, { list, row, getRows, notify }));
+    bindTouch(handle, (startY) => startDrag(startY, { list, row, getRows, notify }));
   });
+}
+
+/**
+ * Col dito si usano gli eventi touch: fermando il primo, iOS non può scambiare il trascinamento
+ * per uno scorrimento o per una pressione lunga e interromperlo.
+ */
+function bindTouch(handle, start) {
+  let drag = null;
+  const options = { passive: false };
+  const end = (isConfirmed) => {
+    drag?.finish(isConfirmed);
+    drag = null;
+  };
+  handle.addEventListener(
+    'touchstart',
+    (event) => {
+      event.preventDefault();
+      if (event.touches.length > 1) end(false);
+      else drag = start(event.touches[0].clientY);
+    },
+    options,
+  );
+  handle.addEventListener(
+    'touchmove',
+    (event) => {
+      if (event.cancelable) event.preventDefault();
+      drag?.move(event.touches[0].clientY);
+    },
+    options,
+  );
+  handle.addEventListener('touchend', () => end(true));
+  handle.addEventListener('touchcancel', () => end(false));
+}
+
+function bindMouse(handle, start) {
+  handle.onpointerdown = (event) => {
+    if (event.button || event.pointerType === 'touch') return;
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
+    const drag = start(event.clientY);
+    const end = (isConfirmed) => {
+      handle.onpointermove = null;
+      handle.onpointerup = null;
+      handle.onpointercancel = null;
+      drag.finish(isConfirmed);
+    };
+    handle.onpointermove = (move) => drag.move(move.clientY);
+    handle.onpointerup = () => end(true);
+    handle.onpointercancel = () => end(false);
+  };
 }
 
 function moveWithKeyboard(event, { handle, row, getRows, notify }) {
@@ -55,26 +98,18 @@ function autoScrollStep(pointerY, { top, bottom }) {
   return 0;
 }
 
-function startDrag(event, { list, handle, row, getRows, notify }) {
-  if (event.button) return;
-  event.preventDefault();
-
+/** Solleva la riga. Restituisce `move`, da chiamare a ogni spostamento, e `finish`. */
+function startDrag(startY, { list, row, getRows, notify }) {
   const rows = getRows();
   const from = rows.indexOf(row);
   const boxes = rows.map((item) => item.getBoundingClientRect());
   const box = boxes[from];
   const scroller = list.closest('.sheet') || $('#app');
   const startScroll = scroller.scrollTop;
-  const startY = event.clientY;
   let pointerY = startY;
   let to = from;
   let isDragging = true;
 
-  try {
-    handle.setPointerCapture(event.pointerId);
-  } catch {
-    // Il puntatore può essere già stato rilasciato: il trascinamento funziona lo stesso.
-  }
   row.classList.add('is-dragging');
   list.classList.add('is-sorting');
 
@@ -119,9 +154,6 @@ function startDrag(event, { list, handle, row, getRows, notify }) {
   const finish = (isConfirmed) => {
     if (!isDragging) return;
     isDragging = false;
-    handle.onpointermove = null;
-    handle.onpointerup = null;
-    handle.onpointercancel = null;
     list.classList.remove('is-sorting');
     row.classList.remove('is-dragging');
     rows.forEach((item) => {
@@ -133,11 +165,12 @@ function startDrag(event, { list, handle, row, getRows, notify }) {
     notify();
   };
 
-  handle.onpointermove = (move) => {
-    pointerY = move.clientY;
-    updatePositions();
-  };
-  handle.onpointerup = () => finish(true);
-  handle.onpointercancel = () => finish(false);
   requestAnimationFrame(autoScroll);
+  return {
+    move(y) {
+      pointerY = y;
+      updatePositions();
+    },
+    finish,
+  };
 }
