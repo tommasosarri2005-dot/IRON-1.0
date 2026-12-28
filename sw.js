@@ -7,7 +7,7 @@
  * A ogni pubblicazione va aumentato VERSION, qui e in js/config.js. Se si aggiunge un file va messo nell'elenco
  * (lo controlla `npm test`).
  */
-const VERSION = 35;
+const VERSION = 36;
 const CACHE_NAME = `iron-v${VERSION}`;
 const PAGE = './index.html';
 
@@ -111,10 +111,29 @@ async function activate() {
   await self.clients.claim();
 }
 
+/** Safari chiede i video a pezzi ("Range") e vuole indietro proprio quel pezzo. */
+async function cutRange(response, range) {
+  const file = await response.blob();
+  const [, from, to] = /bytes=(\d*)-(\d*)/.exec(range) || [];
+  const start = from ? Number(from) : Math.max(0, file.size - Number(to));
+  const end = from && to ? Math.min(Number(to), file.size - 1) : file.size - 1;
+  return new Response(file.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': response.headers.get('Content-Type') || 'video/mp4',
+      'Content-Range': `bytes ${start}-${end}/${file.size}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
 async function respond(request) {
   const cache = await caches.open(CACHE_NAME);
   const isPage = request.mode === 'navigate';
   const saved = await cache.match(isPage ? PAGE : request, { ignoreSearch: true });
+  const range = request.headers.get('Range');
+  if (saved && range) return cutRange(saved, range);
   return saved || fetch(request);
 }
 

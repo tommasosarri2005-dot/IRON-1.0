@@ -3,17 +3,27 @@
  * La Home vera è già pronta sotto e appare in dissolvenza. Un tocco salta l'animazione.
  */
 const VIDEO_URL = 'intro/intro.mp4';
-const LEAVE_AT_SECONDS = 5.4;
+const LEAVE_AT_SECONDS = 5.7;
 const FADE_MS = 320;
 const MAX_WAIT_MS = 2500;
-const MAX_TOTAL_MS = 9000;
+const MAX_TOTAL_MS = 9500;
 
-/** Safari non riproduce i video serviti dal service worker, a meno di scaricarli per intero. */
-async function loadVideo(video) {
+/** Riserva, se la lettura a pezzi non funziona: si scarica il video per intero. */
+async function playWholeFile(video) {
   const response = await fetch(VIDEO_URL);
   if (!response.ok) throw new Error('Video non disponibile');
   const file = new Blob([await response.arrayBuffer()], { type: 'video/mp4' });
   video.src = URL.createObjectURL(file);
+  await video.play();
+}
+
+function playVideo(video) {
+  video.src = VIDEO_URL;
+  return video.play().catch((error) => {
+    // "NotAllowed" è il Risparmio energetico: riprovare non serve.
+    if (error.name === 'NotAllowedError') throw error;
+    return playWholeFile(video);
+  });
 }
 
 function createVideo() {
@@ -45,7 +55,8 @@ export function playIntro() {
       document.removeEventListener('visibilitychange', onHidden);
       root.classList.remove('is-opening', 'is-entering');
       intro.remove();
-      if (video.src) URL.revokeObjectURL(video.src);
+      URL.revokeObjectURL(video.src);
+      video.removeAttribute('src');
       resolve();
     };
     const leave = () => {
@@ -73,13 +84,12 @@ export function playIntro() {
       watchEnd();
     });
     video.addEventListener('ended', leave);
-    video.addEventListener('error', leave);
     intro.addEventListener('click', leave);
     document.addEventListener('visibilitychange', onHidden);
 
     intro.append(video);
-    loadVideo(video)
-      .then(() => video.play())
+    playVideo(video)
+      .then(() => video.addEventListener('error', leave))
       .catch(leave);
   });
 }

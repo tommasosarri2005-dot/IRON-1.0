@@ -1,6 +1,6 @@
 /** Mostrate nelle Impostazioni. Il numero deve essere lo stesso di `sw.js`. */
-export const APP_VERSION = 35;
-export const APP_DATE = '2026-12-27';
+export const APP_VERSION = 36;
+export const APP_DATE = '2026-12-28';
 
 /** Chiave dei dati nel localStorage. Cambiarla vuol dire perdere gli allenamenti salvati. */
 export const STORAGE_KEY = 'iron-v1';

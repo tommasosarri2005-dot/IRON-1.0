@@ -53,5 +53,4 @@ poi `save()` scrive i dati e `render()` ridisegna la schermata.
 ## Crediti
 
 La persona nell'animazione di apertura è fatta con [MakeHuman / MPFB](https://static.makehumancommunity.org/) e Blender.
-Le scarpe sono «Running Shoes 01» di punkduck, licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
-qui animate e illuminate; gli altri elementi sono CC0.
+Capelli, vestiti, calzini e scarpe sono disegnati per IRON; gli elementi di partenza sono CC0.
