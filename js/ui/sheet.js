@@ -4,6 +4,13 @@ import { $, onClick } from './dom.js';
 
 const sheet = $('#sheet');
 const backdrop = $('#sheet-backdrop');
+const SCROLLED_PX = 16;
+
+sheet.addEventListener(
+  'scroll',
+  () => sheet.classList.toggle('is-scrolled', sheet.scrollTop > SCROLLED_PX),
+  { passive: true },
+);
 
 export const isSheetOpen = () => sheet.classList.contains('is-active');
 
@@ -21,6 +28,7 @@ export function openSheet(html) {
     ${html}`;
   onClick('.sheet-close button', closeSheet, sheet);
   sheet.scrollTop = 0;
+  sheet.classList.remove('is-scrolled');
   sheet.classList.add('is-active');
   backdrop.classList.add('is-active');
 }

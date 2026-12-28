@@ -60,26 +60,36 @@ function hintHtml(id, load) {
   return kg == null ? '' : `<div class="previous-load">Ultima volta: ${formatNumber(kg)} kg</div>`;
 }
 
-const setRowsHtml = (load, count) =>
+/**
+ * Una riga per serie. Quelle già fatte oggi mostrano il peso usato davvero:
+ * se lo cambi, cambia anche quello che hai fatto oggi.
+ */
+const setRowsHtml = (load, count, usedToday) =>
   Array.from({ length: count }, (_, index) => {
-    const value = inputText(loadOfSet(load, index));
+    const isDone = index < usedToday.length;
+    const value = inputText(isDone ? usedToday[index].kg : loadOfSet(load, index));
     return `
-      <div class="load-row">
-        <span>Serie ${index + 1}</span>
+      <div class="load-row${isDone ? ' is-done' : ''}">
+        <span>Serie ${index + 1}${isDone ? '<small>fatta oggi</small>' : ''}</span>
         <input class="numeric" data-set="${index}" inputmode="decimal" value="${value}" placeholder="0"><b>kg</b>
       </div>`;
   }).join('');
+
+const doneSetsNoteHtml = (usedToday) =>
+  usedToday.length
+    ? `<div class="load-note">Le serie fatte oggi si salvano con il peso scritto qui. Gli allenamenti dei giorni passati non cambiano.</div>`
+    : '';
 
 function correctionSwitchHtml(doneToday) {
   if (!doneToday) return '';
   const sets = doneToday === 1 ? 'la serie già fatta' : `le ${doneToday} serie già fatte`;
   return `
-    <div class="settings-list" style="margin-top:14px">
+    <div class="settings-list" id="load-fix-row" style="margin-top:14px">
       <div class="settings-row"><span>Correggi anche ${sets} oggi</span>${switchHtml('load-fix-done', 'Correggi anche le serie già fatte oggi', false)}</div>
     </div>`;
 }
 
-function formHtml({ id, load, setCount, doneToday, bar }) {
+function formHtml({ id, load, setCount, doneToday, usedToday, bar }) {
   return `
     <h3>${escapeHtml(exercises[id].name)}</h3>
     <div class="sheet-subtitle">Il carico vale per tutte le schede dove c'è questo esercizio.</div>
@@ -88,7 +98,7 @@ function formHtml({ id, load, setCount, doneToday, bar }) {
       ${bigInputHtml({ id: 'load-kg', value: inputText(load.kg), unit: 'kg' })}
       ${quickStepsHtml(['-2,5', '-1', '+1', '+2,5'])}
     </div>
-    <div id="loads-per-set">${setRowsHtml(load, setCount)}</div>
+    <div id="loads-per-set">${setRowsHtml(load, setCount, usedToday)}${doneSetsNoteHtml(usedToday)}</div>
     ${hintHtml(id, load)}
     <div class="field-label">Il peso che scrivi è</div>
     <div class="segmented" id="load-kind" style="margin-bottom:10px">
@@ -107,16 +117,37 @@ function formHtml({ id, load, setCount, doneToday, bar }) {
     <div class="sticky-actions"><button class="button is-primary" id="load-save">Salva</button></div>`;
 }
 
+/** I pesi delle serie già fatte oggi per questo esercizio, nell'ordine. */
+function usedLoadsToday(id) {
+  const load = currentLoad(id);
+  return startedPositionsOf(id).flatMap((index) =>
+    Array.from(
+      { length: setsDone(index) },
+      (_, set) => state.act.sk?.[index]?.[set] ?? { kg: loadOfSet(load, set) },
+    ),
+  );
+}
+
 /** @param {number} [setCount] quante serie mostrare; di solito quelle della scheda */
 export function editLoad(id, setCount = maxSetsOf(id)) {
   const load = currentLoad(id);
   const initialKind = loadKind(id, load.d);
   const doneToday = sum(startedPositionsOf(id), setsDone);
+  const usedToday = usedLoadsToday(id);
   let kind = initialKind.m;
   let isPerSet = hasSetLoads(load);
   let shouldFixDoneSets = false;
 
-  openSheet(formHtml({ id, load, setCount, doneToday, bar: initialKind.bar }));
+  openSheet(
+    formHtml({
+      id,
+      load,
+      setCount: Math.max(setCount, usedToday.length),
+      doneToday,
+      usedToday,
+      bar: initialKind.bar,
+    }),
+  );
 
   const kgInput = $('#load-kg');
   const setInputs = $$('#loads-per-set input');
@@ -129,8 +160,12 @@ export function editLoad(id, setCount = maxSetsOf(id)) {
       .map((input) => parseNumber(input.value))
       .filter((kg) => kg != null)
       .map((kg) => liftedKg(id, kg, $('#load-detail').value, chosenKind));
+    const kindNote =
+      kind === initialKind.m
+        ? ''
+        : '. Il nuovo modo di contare vale anche per i kg degli allenamenti già fatti';
     $('#load-total').innerHTML = weights.length
-      ? `Ogni ripetizione conta <b class="numeric">${loadRange(weights)} kg</b>. Lo stesso calcolo vale per gli allenamenti già fatti, con i carichi di allora`
+      ? `Ogni ripetizione conta <b class="numeric">${loadRange(weights)} kg</b>${kindNote}`
       : '';
   };
   const draw = () => {
@@ -138,6 +173,8 @@ export function editLoad(id, setCount = maxSetsOf(id)) {
     $('#loads-per-set').style.display = isPerSet ? '' : 'none';
     $('#load-per-set').classList.toggle('is-active', isPerSet);
     $('#bar-row').style.display = kind === 'lato' ? '' : 'none';
+    const fixRow = $('#load-fix-row');
+    if (fixRow) fixRow.style.display = isPerSet ? 'none' : '';
     markActive('[data-kind]', (data) => data.kind === kind);
     drawTotal();
   };
@@ -154,20 +191,7 @@ export function editLoad(id, setCount = maxSetsOf(id)) {
     }
     draw();
   });
-  // Un peso cambiato vale anche per le serie dopo, finché non se ne tocca una.
-  const editedInputs = new Set();
-  setInputs.forEach((input, index) => {
-    input.addEventListener('change', () => {
-      setInputs
-        .slice(index + 1)
-        .filter((next) => !editedInputs.has(next))
-        .forEach((next) => {
-          next.value = input.value;
-        });
-      editedInputs.add(input);
-      drawTotal();
-    });
-  });
+  // Ogni serie è a sé: cambiare un peso non tocca le altre.
   [kgInput, barInput, $('#load-detail'), ...setInputs].forEach((input) =>
     input.addEventListener('input', drawTotal),
   );
@@ -197,7 +221,7 @@ export function editLoad(id, setCount = maxSetsOf(id)) {
     }
     lockUsedLoads(id, load);
     state.loads[id] = newLoad;
-    if (shouldFixDoneSets) overwriteUsedLoads(id);
+    if (isPerSet || shouldFixDoneSets) overwriteUsedLoads(id);
     state.kind[id] = { m: kind, bar: kind === 'lato' ? parseNumber(barInput.value) || 0 : 0 };
     recalculateVolumes();
     save();

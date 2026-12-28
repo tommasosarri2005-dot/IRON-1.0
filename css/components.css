@@ -92,6 +92,14 @@ body.has-mini-bar .toast {
   border-radius: 50%;
   background: var(--surface-raised);
 }
+/* Quando la finestra scorre, la X sparisce per non coprire i comandi sotto. */
+.sheet-close button {
+  transition: opacity 0.2s;
+}
+.sheet.is-scrolled .sheet-close button {
+  opacity: 0;
+  pointer-events: none;
+}
 .sheet-close svg {
   position: relative;
   width: 16px;
