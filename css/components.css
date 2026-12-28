@@ -32,6 +32,10 @@
   opacity: 1;
   transform: translateX(-50%) translateY(-100%);
 }
+/* Con l'allenamento ridotto, il messaggio sale sopra la barra e non la copre. */
+body.has-mini-bar .toast {
+  top: calc(var(--app-height, 100vh) - var(--safe-bottom) - 156px);
+}
 .sheet-backdrop {
   position: fixed;
   inset: 0;

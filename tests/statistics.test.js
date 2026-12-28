@@ -95,3 +95,24 @@ test('un backup rovinato non cambia niente', () => {
   );
   assert.deepEqual(state, before);
 });
+
+test('un backup importato durante un allenamento tiene gli esercizi di quell’allenamento', async () => {
+  const { exercises, itemName, saveExercise } = await import('../js/domain/exercises.js');
+  const { createItem, plans, rebuildPlans } = await import('../js/domain/plans.js');
+  const { startWorkout, workoutItems } = await import('../js/domain/workout.js');
+  const backup = createBackup(Date.now());
+  saveExercise('u-mio', {
+    name: 'Esercizio mio',
+    primary: 'petto',
+    secondary: [],
+    bodyweight: false,
+  });
+  state.loads['u-mio'] = { kg: 12, d: '' };
+  rebuildPlans();
+  plans().A.ex.push(createItem('u-mio', { s: 3, r: 10 }));
+  startWorkout('A');
+  restoreBackup(backup, () => workoutItems().map(itemName));
+  assert.equal(exercises['u-mio'].name, 'Esercizio mio');
+  assert.equal(state.loads['u-mio'].kg, 12);
+  assert.ok(state.act);
+});

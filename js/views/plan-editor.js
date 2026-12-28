@@ -166,7 +166,7 @@ const planStatsHtml = (plan) => `
   <div class="plan-stats">
     <div><b class="numeric">${plan.ex.length}</b><span>${plural(plan.ex.length, 'esercizio', 'esercizi')}</span></div>
     <div><b class="numeric">${countSets(plan.ex)}</b><span>serie</span></div>
-    <div><b class="numeric">~${estimateMinutes(plan)}</b><span>minuti</span></div>
+    <div><b class="numeric">${plan.ex.length ? `~${estimateMinutes(plan)}` : '—'}</b><span>minuti</span></div>
   </div>`;
 
 function itemRowHtml(item, index) {

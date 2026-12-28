@@ -17,5 +17,11 @@
   const wantsMotion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (isOpening && isPhoneShaped && wantsMotion && !hasWorkoutRunning()) {
     document.documentElement.classList.add('is-opening');
+    // La prima immagine dell'animazione serve subito; senza animazione non si scarica.
+    const poster = document.createElement('link');
+    poster.rel = 'preload';
+    poster.as = 'image';
+    poster.href = 'intro/poster.jpg';
+    document.head.appendChild(poster);
   }
 })();

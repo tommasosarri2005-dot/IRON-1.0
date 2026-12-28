@@ -66,6 +66,18 @@
   margin-bottom: 8px;
   border: 1px solid #1f1f25;
 }
+.weight-chart-card.is-empty {
+  display: grid;
+  gap: 6px;
+  padding: 34px 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+.weight-chart-card.is-empty b {
+  color: var(--text);
+  font-size: 17px;
+}
 #weight-chart {
   display: block;
   width: 100%;

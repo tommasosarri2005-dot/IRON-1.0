@@ -8,6 +8,7 @@ export const escapeHtml = (text) =>
 export const cleanText = (text, maxLength) =>
   String(text ?? '')
     .replace(/[<>&"]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
 

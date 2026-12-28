@@ -47,6 +47,8 @@ export function rebuildExercises() {
   Object.assign(exercises, BASE_EXERCISES);
   Object.entries(state.lib).forEach(([id, saved]) => addFromLibrary(id, saved));
   state.sessions.forEach((session) => session.ex?.forEach(addFromHistory));
+  // Anche l'allenamento in corso deve poter mostrare ogni suo esercizio.
+  state.act?.ex?.forEach(({ id, n }) => addFromHistory({ id, n }));
 }
 
 export const trainsMuscle = ({ muscles }, key) =>

@@ -49,6 +49,6 @@ test('numeri scritti all’italiana', () => {
 
 test('il testo dell’utente non può diventare HTML', () => {
   assert.equal(escapeHtml('<b>"ciao"</b>'), '&lt;b&gt;&quot;ciao&quot;&lt;/b&gt;');
-  assert.equal(cleanText('  <Push> & "Pull" ', 20), 'Push  Pull');
+  assert.equal(cleanText('  <Push> & "Pull" ', 20), 'Push Pull');
   assert.equal(normalizeText('Più Forza'), 'piu forza');
 });

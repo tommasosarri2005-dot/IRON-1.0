@@ -75,6 +75,19 @@ const readBackup = (data) => ({
 });
 
 /**
+ * L'allenamento in corso non è nel backup e resta aperto: se usa un esercizio che il backup
+ * non conosce (per esempio creato dopo), se ne tengono nome, carico, nota e tipo di peso.
+ */
+function keepWorkoutExercises(previous) {
+  state.act?.ex?.forEach(({ id }) => {
+    ['lib', 'loads', 'notes', 'kind'].forEach((table) => {
+      const kept = previous[table]?.[id];
+      if (kept != null && state[table][id] == null) state[table][id] = kept;
+    });
+  });
+}
+
+/**
  * Sostituisce i dati con quelli del backup, poi chiama `check` (di solito il ridisegno).
  * Se qualcosa va storto rimette tutto com'era e lancia l'errore.
  */
@@ -84,6 +97,7 @@ export function restoreBackup(text, check) {
     const data = JSON.parse(text);
     if (!Array.isArray(data.sessions)) throw new Error('Non è un backup di IRON');
     Object.assign(state, readBackup(data));
+    keepWorkoutExercises(previous);
     rebuildPlans();
     recalculateVolumes();
     if (!Number.isFinite(totalLiftedKg())) throw new Error('Volumi non validi');

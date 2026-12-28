@@ -77,6 +77,19 @@
 .summary-exercises b {
   font-size: 17px;
 }
+/* Se i risultati sono lunghi vanno a capo sotto il nome, invece di schiacciarlo. */
+.summary-exercises div {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.summary-exercises div > span {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.summary-exercises div > b {
+  margin-left: auto;
+  text-align: right;
+}
 .summary-save {
   display: block;
   width: 100%;

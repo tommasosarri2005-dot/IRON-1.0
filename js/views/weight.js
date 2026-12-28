@@ -19,6 +19,7 @@ import { toast } from '../ui/toast.js';
 import { dayStart, daysAgoText, fullDate, isDateKey, today, weekdayName } from '../utils/dates.js';
 import { formatDecimal, parseNumber } from '../utils/numbers.js';
 import { lastItem } from '../utils/objects.js';
+import { countText } from '../utils/text.js';
 
 const ALL_TIME = 0;
 /** [giorni, testo del pulsante, testo esteso] */
@@ -90,6 +91,31 @@ function historyRowHtml({ d, kg }, previous) {
     </button>`;
 }
 
+const EMPTY_HTML = `
+  <div class="weight-chart-card is-empty">
+    <b>Ancora nessuna pesata</b>
+    <span>Tocca «Nuova pesata»: da qui parte il grafico.</span>
+  </div>`;
+
+function chartHtml(all) {
+  return `
+    <div class="segmented">${segmentedHtml('weight-period', PERIODS, period)}</div>
+    <div class="weight-chart-card">
+      <svg id="weight-chart" class="line-chart" role="img" aria-label="Grafico del peso nel tempo"></svg>
+      <div class="chart-legend">
+        <span><i></i>Peso</span>
+        <span><i class="is-average"></i>Andamento medio</span>
+        <span><i class="is-goal"></i>Obiettivo</span>
+        <span><i class="is-gap"></i>Senza pesate</span>
+      </div>
+    </div>
+    <div class="section-title">Storico · ${countText(all.length, 'pesata', 'pesate')}</div>
+    <div>${all
+      .map((weighIn, index) => historyRowHtml(weighIn, all[index - 1]))
+      .reverse()
+      .join('')}</div>`;
+}
+
 function renderWeight() {
   const all = weighIns();
   const last = lastItem(all);
@@ -101,21 +127,7 @@ function renderWeight() {
         <button class="button is-primary" id="weight-new">${ICONS.plus}Nuova pesata</button>
         ${last ? `<div class="weight-ago">Ultima pesata<b>${daysAgoText(last.d)}</b></div>` : ''}
       </div>
-      <div class="segmented">${segmentedHtml('weight-period', PERIODS, period)}</div>
-      <div class="weight-chart-card">
-        <svg id="weight-chart" class="line-chart" role="img" aria-label="Grafico del peso nel tempo"></svg>
-        <div class="chart-legend">
-          <span><i></i>Peso</span>
-          <span><i class="is-average"></i>Andamento medio</span>
-          <span><i class="is-goal"></i>Obiettivo</span>
-          <span><i class="is-gap"></i>Senza pesate</span>
-        </div>
-      </div>
-      <div class="section-title">Storico · ${all.length} pesate</div>
-      <div>${all
-        .map((weighIn, index) => historyRowHtml(weighIn, all[index - 1]))
-        .reverse()
-        .join('')}</div>
+      ${all.length ? chartHtml(all) : EMPTY_HTML}
     </div>`);
 
   animateNumbers($('#app'));
@@ -126,8 +138,9 @@ function renderWeight() {
     render();
   });
   onClick('[data-weigh-in]', ({ dataset }) => editWeighIn(dataset.weighIn));
-  drawChart();
   chartObserver.disconnect();
+  if (!all.length) return;
+  drawChart();
   chartObserver.observe($('#weight-chart'));
 }
 

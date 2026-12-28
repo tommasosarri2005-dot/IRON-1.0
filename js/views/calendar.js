@@ -107,12 +107,18 @@ function countTitle(prefix, period) {
   return `${countText(sessions, 'allenamento', 'allenamenti')}${sportsText} ${period}`;
 }
 
-const periodNavHtml = (title, unit) => `
+/** Nel futuro non c'è niente da vedere né da segnare: si va avanti solo fino a oggi. */
+const periodNavHtml = (title, unit, canGoForward) => `
   <div class="period-nav">
     <button class="icon-button" id="period-previous" aria-label="${unit} precedente">${ICONS.chevronLeft}</button>
     <b>${title}</b>
-    <button class="icon-button" id="period-next" aria-label="${unit} successivo">${ICONS.chevronRight}</button>
+    <button class="icon-button" id="period-next" aria-label="${unit} successivo" ${canGoForward ? '' : 'disabled'}>${ICONS.chevronRight}</button>
   </div>`;
+
+const isBeforeCurrentMonth = ({ year, month }) => {
+  const now = currentMonth();
+  return year < now.year || (year === now.year && month < now.month);
+};
 
 /** Le date di un mese e quante caselle vuote servono prima del primo giorno. */
 function monthDays(year, month) {
@@ -126,6 +132,7 @@ function monthDays(year, month) {
 /* ---------- Mese ---------- */
 
 function moveMonth(step) {
+  if (step > 0 && !isBeforeCurrentMonth(shownMonth)) return;
   const first = new Date(shownMonth.year, shownMonth.month + step, 1);
   shownMonth = { year: first.getFullYear(), month: first.getMonth() };
   animate(step > 0 ? 'slide-from-right' : 'slide-from-left');
@@ -154,9 +161,19 @@ function dayCellHtml(date, day) {
   return `<button class="${classes.join(' ')}" data-date="${date}" ${style}>${Number(date.slice(8))}${marks}</button>`;
 }
 
+/** Sotto un mese si vede un suo giorno: oggi, altrimenti l'ultimo con attività, o il primo. */
+function chooseDayIn({ year, month }, days) {
+  const prefix = dateKey(year, month, 1).slice(0, 7);
+  if (selectedDate.startsWith(prefix)) return;
+  const active = Object.keys(days).filter((date) => date.startsWith(prefix) && date <= today());
+  if (today().startsWith(prefix)) selectedDate = today();
+  else selectedDate = active.sort().pop() || dateKey(year, month, 1);
+}
+
 function monthView() {
   const { year, month } = shownMonth;
   const days = activitiesByDay();
+  chooseDayIn(shownMonth, days);
   const { blanks, dates } = monthDays(year, month);
   const cells = [
     ...Array(blanks).fill('<span class="day-cell is-blank"></span>'),
@@ -166,7 +183,7 @@ function monthView() {
   return {
     title: countTitle(dateKey(year, month, 1).slice(0, 7), `a ${MONTHS[month]}`),
     html: `
-      ${periodNavHtml(`${MONTHS[month]} ${year}`, 'Mese')}
+      ${periodNavHtml(`${MONTHS[month]} ${year}`, 'Mese', isBeforeCurrentMonth(shownMonth))}
       <div class="weekday-header">${WEEKDAY_INITIALS.map((initial) => `<span>${initial}</span>`).join('')}</div>
       <div class="month-grid ${animation}">${cells.join('')}</div>
       <div class="day-details${isRefresh ? ' fade-in' : ''}">${dayDetailsHtml(days[selectedDate])}</div>`,
@@ -340,6 +357,7 @@ function askToDeleteSession(id) {
 /* ---------- Anno ---------- */
 
 function moveYear(step) {
+  if (step > 0 && shownYear >= currentMonth().year) return;
   shownYear += step;
   animate(step > 0 ? 'slide-from-right' : 'slide-from-left');
 }
@@ -393,7 +411,7 @@ function yearView() {
   return {
     title: countTitle(prefix, `nel ${shownYear}`),
     html: `
-      ${periodNavHtml(shownYear, 'Anno')}
+      ${periodNavHtml(shownYear, 'Anno', shownYear < currentMonth().year)}
       <div class="year-stats ${animation}">
         <div><b class="numeric">${activeDates.length}</b><span>giorni attivi</span></div>
         <div><b class="numeric">${streak}</b><span>${plural(streak, 'settimana', 'settimane')} di fila</span></div>

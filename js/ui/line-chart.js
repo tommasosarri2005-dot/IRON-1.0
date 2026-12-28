@@ -17,6 +17,10 @@ const WEEKLY_GRID_UP_TO_MS = 75 * DAY_MS;
 const AVERAGE_WINDOW_DAYS = 42;
 const AVERAGE_SPREAD_DAYS = 14;
 const TOOLTIP_MS = 1500;
+// Larghezza di un carattere delle scritte sotto il grafico (11 px), per non farle sovrapporre.
+const MONTH_CHAR_PX = 6.2;
+const YEAR_CHAR_PX = 7;
+const LABEL_GAP_PX = 4;
 
 /**
  * @typedef {{date: string, time: number, value: number}} Point
@@ -151,8 +155,10 @@ function weekGridSvg(chart) {
     const position = x(monday.getTime());
     const monthStart = x(new Date(monday.getFullYear(), monday.getMonth(), 1).getTime());
     const nextMonth = x(new Date(monday.getFullYear(), monday.getMonth() + 1, 1).getTime());
+    // La scritta dell'anno, a gennaio, è più larga di quella del mese.
+    const roomAfterMonth = monday.getMonth() === 0 ? 40 : 26;
     const isNearMonth =
-      Math.min(Math.abs(position - monthStart), Math.abs(nextMonth - position)) < 26;
+      Math.abs(position - monthStart) < roomAfterMonth || Math.abs(nextMonth - position) < 26;
     svg += verticalLine(chart, position, WEEK_GRID);
     svg += `<text x="${position}" y="${bottom + 18}" text-anchor="middle">${isNearMonth ? '' : monday.getDate()}</text>`;
   }
@@ -165,10 +171,36 @@ function monthLabelInterval({ from, to, plotWidth }) {
   return pixelsPerMonth >= 12 ? 3 : 6;
 }
 
+/**
+ * Le scritte dei mesi: prima gli anni, poi i mesi che ci stanno senza toccarsi
+ * e senza uscire dal bordo destro.
+ */
+function monthLabelsSvg({ bottom, width }, labels) {
+  const placed = [];
+  const fits = (start, end) =>
+    end <= width - 2 &&
+    placed.every(([left, right]) => end + LABEL_GAP_PX <= left || start >= right + LABEL_GAP_PX);
+  const ordered = [
+    ...labels.filter((label) => label.isYear),
+    ...labels.filter((label) => !label.isYear),
+  ];
+  return ordered
+    .map(({ position, text, isYear }) => {
+      const start = position + 4;
+      const end = start + String(text).length * (isYear ? YEAR_CHAR_PX : MONTH_CHAR_PX);
+      if (!fits(start, end)) return '';
+      placed.push([start, end]);
+      const style = isYear ? `style="fill:${LIGHT};font-weight:700"` : '';
+      return `<text x="${start}" y="${bottom + 18}" ${style}>${text}</text>`;
+    })
+    .join('');
+}
+
 function monthGridSvg(chart) {
-  const { from, to, bottom, x } = chart;
+  const { from, to, x } = chart;
   const interval = monthLabelInterval(chart);
   const start = new Date(from);
+  const labels = [];
   let svg = '';
   let month = new Date(start.getFullYear(), start.getMonth() + 1, 1);
   while (month.getTime() <= to) {
@@ -176,13 +208,12 @@ function monthGridSvg(chart) {
     const position = x(month.getTime());
     svg += verticalLine(chart, position, isJanuary ? YEAR_GRID : GRID, isJanuary ? 1.5 : 1);
     if (isJanuary || month.getMonth() % interval === 0) {
-      const style = isJanuary ? `style="fill:${LIGHT};font-weight:700"` : '';
-      const label = isJanuary ? month.getFullYear() : SHORT_MONTHS[month.getMonth()];
-      svg += `<text x="${position + 4}" y="${bottom + 18}" ${style}>${label}</text>`;
+      const text = isJanuary ? month.getFullYear() : SHORT_MONTHS[month.getMonth()];
+      labels.push({ position, text, isYear: isJanuary });
     }
     month = new Date(month.getFullYear(), month.getMonth() + 1, 1);
   }
-  return svg;
+  return svg + monthLabelsSvg(chart, labels);
 }
 
 function goalSvg({ goal, left, right, y, format, placedLabels }) {
