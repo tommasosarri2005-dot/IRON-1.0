@@ -1,4 +1,5 @@
 import { APP_DATE, APP_VERSION } from '../config.js';
+import { GROUP_MARK } from '../data/group.js';
 import { beep, unlockAudio } from '../device/sound.js';
 import { CANCELLED, SHARED, shareFile } from '../device/share-file.js';
 import { letScreenSleep } from '../device/wake-lock.js';
@@ -22,7 +23,7 @@ export function openSettings() {
     <input type="file" id="backup-file" accept=".json,application/json" hidden>
     <div class="section-title">Zona pericolosa</div>
     <button class="button is-danger" id="erase-all">Cancella tutti i dati</button>
-    <div class="app-version">IRON versione <b class="numeric">${APP_VERSION}</b> · ${fullDate(APP_DATE)}</div>`);
+    <div class="app-version">IRON versione <b class="numeric">${APP_VERSION}</b> · ${fullDate(APP_DATE)}<br>${GROUP_MARK}</div>`);
 
   onClick('#sound-switch', toggleSound);
   onClick('#backup-export', exportBackup);

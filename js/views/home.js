@@ -1,3 +1,4 @@
+import { GROUP_MARK } from '../data/group.js';
 import { ICONS } from '../data/icons.js';
 import { isBackupDue, snoozeBackup } from '../domain/backup.js';
 import { countSets, estimateMinutes, plans, readyPlanKeys } from '../domain/plans.js';
@@ -23,7 +24,7 @@ function headerHtml() {
     <div class="page-header">
       <div>
         <h1>IRON</h1>
-        <p>${WEEKDAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</p>
+        <p class="header-line">${GROUP_MARK}<span>${WEEKDAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</span></p>
       </div>
       <button class="icon-button" id="open-settings" aria-label="Impostazioni">${ICONS.settings}</button>
     </div>`;

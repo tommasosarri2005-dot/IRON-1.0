@@ -7,7 +7,7 @@
  * A ogni pubblicazione va aumentato VERSION, qui e in js/config.js. Se si aggiunge un file va messo nell'elenco
  * (lo controlla `npm test`).
  */
-const VERSION = 36;
+const VERSION = 37;
 const CACHE_NAME = `iron-v${VERSION}`;
 const PAGE = './index.html';
 
@@ -37,6 +37,7 @@ const FILES = [
   './js/data/body-shapes.js',
   './js/data/default-plans.js',
   './js/data/exercises.js',
+  './js/data/group.js',
   './js/data/icon-builders.js',
   './js/data/icons.js',
   './js/data/landmarks.js',
