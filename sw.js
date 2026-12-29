@@ -7,7 +7,7 @@
  * A ogni pubblicazione va aumentato VERSION, qui e in js/config.js. Se si aggiunge un file va messo nell'elenco
  * (lo controlla `npm test`).
  */
-const VERSION = 39;
+const VERSION = 40;
 const CACHE_NAME = `iron-v${VERSION}`;
 const PAGE = './index.html';
 
@@ -59,6 +59,10 @@ const FILES = [
   './js/main.js',
   './js/opening-check.js',
   './js/state.js',
+  './js/stormo/link-sheet.js',
+  './js/stormo/shared-file.js',
+  './js/stormo/weight-link.js',
+  './js/stormo/weight-merge.js',
   './js/ui/confetti.js',
   './js/ui/count-up.js',
   './js/ui/dom.js',

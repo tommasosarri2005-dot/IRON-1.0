@@ -5,6 +5,7 @@ import { CANCELLED, SHARED, shareFile } from '../device/share-file.js';
 import { letScreenSleep } from '../device/wake-lock.js';
 import { createBackup, eraseEverything, markBackupDone, restoreBackup } from '../domain/backup.js';
 import { save, state } from '../state.js';
+import { disconnect, forgetAgreement } from '../stormo/weight-link.js';
 import { $, onClick } from '../ui/dom.js';
 import { switchRowHtml } from '../ui/form.js';
 import { render, resetTab } from '../ui/router.js';
@@ -71,6 +72,7 @@ async function importBackup(file) {
       resetTab();
       render();
     });
+    forgetAgreement();
     toast('Backup importato');
   } catch {
     render();
@@ -87,6 +89,8 @@ function askToErase() {
         label: 'Cancella tutto',
         style: 'is-danger',
         onClick: () => {
+          // Prima si scollega: cancellare qui non deve cancellare le pesate di YOLK.
+          disconnect();
           eraseEverything();
           letScreenSleep();
           resetTab();

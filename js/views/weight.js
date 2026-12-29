@@ -3,6 +3,7 @@ import { DAY_MS } from '../config.js';
 import { ICONS } from '../data/icons.js';
 import { deleteWeighIn, isValidWeight, saveWeighIn, weighIns } from '../domain/weights.js';
 import { save, state } from '../state.js';
+import { linkStatusText, linkTitle, openWeightLink } from '../stormo/link-sheet.js';
 import { animateNumbers, countUpAttributes } from '../ui/count-up.js';
 import { $, onClick } from '../ui/dom.js';
 import {
@@ -116,6 +117,14 @@ function chartHtml(all) {
       .join('')}</div>`;
 }
 
+/** Il collegamento con YOLK, in fondo alla pagina. */
+const linkRowHtml = () => `
+  <div class="section-title">STORMO</div>
+  <button class="weight-row is-link" id="weight-link">
+    <span class="date"><b data-link-title>${linkTitle()}</b><span data-link-status>${linkStatusText()}</span></span>
+    ${ICONS.chevronRight}
+  </button>`;
+
 function renderWeight() {
   const all = weighIns();
   const last = lastItem(all);
@@ -128,11 +137,13 @@ function renderWeight() {
         ${last ? `<div class="weight-ago">Ultima pesata<b>${daysAgoText(last.d)}</b></div>` : ''}
       </div>
       ${all.length ? chartHtml(all) : EMPTY_HTML}
+      ${linkRowHtml()}
     </div>`);
 
   animateNumbers($('#app'));
   onClick('#weight-new', () => editWeighIn());
   onClick('#weight-goal', editWeightGoal);
+  onClick('#weight-link', openWeightLink);
   onClick('[data-weight-period]', ({ dataset }) => {
     period = Number(dataset.weightPeriod);
     render();
@@ -166,8 +177,9 @@ function drawChart() {
 
 function weighInHint(existing, last) {
   if (existing) return 'Correggi il valore o la data.';
-  if (!last) return 'Inserisci il tuo peso.';
-  return `Ultima: ${formatDecimal(last.kg)} kg, ${daysAgoText(last.d)}`;
+  const advice = 'Al mattino, prima di colazione.';
+  if (!last) return advice;
+  return `${advice} Ultima: ${formatDecimal(last.kg)} kg, ${daysAgoText(last.d)}`;
 }
 
 function editWeighIn(date) {

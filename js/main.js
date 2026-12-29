@@ -1,8 +1,12 @@
 /** Punto di partenza: prepara i dati, collega le schermate e disegna. */
+import { LINK_KEY } from './config.js';
 import { registerServiceWorker } from './device/service-worker.js';
 import { renewScreenLock, keepScreenOn } from './device/wake-lock.js';
 import { prepareData } from './domain/backup.js';
-import { onSaveError, state } from './state.js';
+import { applySharedWeights, sharedWeights } from './domain/weights.js';
+import { onSave, onSaveError, save, state } from './state.js';
+import { showLinkStatus } from './stormo/link-sheet.js';
+import { noticeWeights, startWeightLink } from './stormo/weight-link.js';
 import { playIntro } from './ui/intro.js';
 import { isWorkoutOnScreen, registerViews, render } from './ui/router.js';
 import { isSheetOpen } from './ui/sheet.js';
@@ -45,6 +49,29 @@ function watchScreenLock() {
   document.addEventListener('click', keepScreenOn, true);
 }
 
+const RENDER_RETRY_MS = 1000;
+
+/** Le pesate arrivate da YOLK si mostrano appena si può ridisegnare senza dare fastidio. */
+function renderWhenFree() {
+  if (isWorkoutOnScreen() || isSheetOpen()) setTimeout(renderWhenFree, RENDER_RETRY_MS);
+  else render();
+}
+
+/** Il peso è lo stesso in IRON e in YOLK. */
+function linkWeight() {
+  onSave(noticeWeights);
+  startWeightLink({
+    storageKey: LINK_KEY,
+    read: sharedWeights,
+    write(weights) {
+      applySharedWeights(weights);
+      save();
+      renderWhenFree();
+    },
+    onStatus: showLinkStatus,
+  });
+}
+
 /** Chiede al browser di non cancellare i dati quando gli serve spazio. */
 function protectStorage() {
   navigator.storage?.persist?.().catch(() => {});
@@ -69,4 +96,5 @@ render();
 startClock();
 watchDayChange();
 watchScreenLock();
+linkWeight();
 registerServiceWorker(() => !state.act && !isSheetOpen(), introEnd);

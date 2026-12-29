@@ -51,3 +51,9 @@ previste, `r` ripetizioni previste, `rp` ripetizioni fatte se diverse, `min` e `
 ## Allenamento in corso (`act`)
 
 È descritto all'inizio di [`js/domain/workout.js`](../js/domain/workout.js).
+
+## Il peso in comune tra IRON e YOLK
+
+Due app della schermata Home non possono leggere i dati l'una dell'altra. Il punto d'incontro è `peso.json` in un repository **privato** di GitHub, con `{ count, days: { data: kg }, goal }`. Il codice è in `js/stormo`, identico nelle due app: se si cambia in una va copiato nell'altra, insieme a `tests/stormo.test.js`.
+
+Repository, chiave e ultima versione concordata stanno nel `localStorage` con la chiave `iron-link`, fuori dai dati: così la chiave non finisce nei backup. Confrontando la versione concordata con le due copie si capisce chi ha cambiato cosa. Chi perde i dati o ripristina un backup vecchio non cancella le pesate dell'altra app.

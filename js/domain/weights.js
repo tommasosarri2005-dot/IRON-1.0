@@ -14,4 +14,15 @@ export function deleteWeighIn(date) {
   state.weights = state.weights.filter(({ d }) => d !== date);
 }
 
+/** Le pesate nel formato comune con YOLK: `{ days: { data: kg }, goal }`. */
+export const sharedWeights = () => ({
+  days: Object.fromEntries(state.weights.map(({ d, kg }) => [d, kg])),
+  goal: state.wgoal,
+});
+
+export function applySharedWeights({ days, goal }) {
+  state.weights = Object.entries(days).map(([d, kg]) => ({ d, kg }));
+  if (goal) state.wgoal = goal;
+}
+
 export const isValidWeight = (kg) => kg >= 20 && kg <= 400;

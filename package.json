@@ -1,6 +1,6 @@
 {
   "name": "iron",
-  "version": "39.0.0",
+  "version": "40.0.0",
   "private": true,
   "description": "Web app per l'allenamento in palestra, da aggiungere alla schermata Home dell'iPhone",
   "type": "module",

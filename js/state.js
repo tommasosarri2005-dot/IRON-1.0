@@ -82,6 +82,13 @@ export function onSaveError(handler) {
   handleSaveError = handler;
 }
 
+let handleSave = () => {};
+
+/** Chiamato dopo ogni salvataggio: serve a chi tiene una copia dei dati altrove. */
+export function onSave(handler) {
+  handleSave = handler;
+}
+
 export function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -90,4 +97,5 @@ export function save() {
     if (!saveFailed) handleSaveError();
     saveFailed = true;
   }
+  handleSave();
 }

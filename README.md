@@ -31,6 +31,7 @@ JavaScript hanno bisogno di un server, anche locale.
 | `js/domain/` | Le regole: allenamento, carichi, record, statistiche. Non toccano la pagina |
 | `js/ui/`     | Pezzi riutilizzabili: finestra dal basso, grafico, liste da riordinare |
 | `js/device/` | Funzioni del telefono: suono, schermo acceso, condivisione             |
+| `js/stormo/` | Il peso in comune con YOLK: cartella identica nelle due app             |
 | `js/views/`  | Le schermate: HTML e reazione ai tocchi                                |
 | `css/`       | Uno stile per ogni area dell'app                                       |
 | `intro/`     | Il video dell'animazione di apertura e la sua prima immagine            |

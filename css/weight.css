@@ -141,3 +141,15 @@
   font-weight: 700;
   font-size: 14px;
 }
+.weight-row.is-link .date b {
+  font-size: 15px;
+}
+.weight-row.is-link .date span {
+  font-size: 13px;
+}
+.weight-row.is-link svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-muted);
+}

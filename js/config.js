@@ -1,9 +1,12 @@
 /** Mostrate nelle Impostazioni. Il numero deve essere lo stesso di `sw.js`. */
-export const APP_VERSION = 39;
+export const APP_VERSION = 40;
 export const APP_DATE = '2026-12-29';
 
 /** Chiave dei dati nel localStorage. Cambiarla vuol dire perdere gli allenamenti salvati. */
 export const STORAGE_KEY = 'iron-v1';
+
+/** Il collegamento con YOLK, tenuto fuori dai dati perché contiene una chiave. */
+export const LINK_KEY = 'iron-link';
 
 /** Copia dei dati fatta una sola volta, prima che le schede diventassero modificabili. */
 export const PRE_PLANS_COPY_KEY = 'iron-save1';
